@@ -1477,12 +1477,29 @@ dialog::backdrop {
   }
 }
 
-/* Menü während eines laufenden Spiels: „Schließen“ oben rechts setzt das Spiel fort */
-.close-menu {
-  margin-left: auto;
-  flex: 0 0 auto;
-  min-height: 42px;
-  padding: 0 14px;
-  font-size: 0.95rem;
+/* Menü während eines laufenden Spiels: rundes ✕ oben rechts, bleibt beim Scrollen sichtbar */
+.close-fab {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
+.close-fab:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
