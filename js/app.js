@@ -36,7 +36,7 @@ const stripPos = (d) => ({ n: d.n, m: d.m });
 // ---------- Zustand ----------
 
 function defaultSetup() {
-  return { mode: MODES.X01, start: 501, inRule: 'straight', outRule: 'double', legs: 1, bull: true, ring: 'any', names: ['', ''] };
+  return { mode: MODES.X01, start: 501, inRule: 'straight', outRule: 'double', legs: 1, bull: true, ring: 'any', inputView: 'buttons', names: ['', ''] };
 }
 
 function loadPersisted() {
@@ -290,6 +290,7 @@ function bindSetup() {
     clearWait();
     state.game = game;
     state.pending = [];
+    state.view = s.inputView === 'board' ? 'board' : 'buttons'; // einmalig beim Spielstart
     save();
     show('play');
     renderPlay();
@@ -506,9 +507,6 @@ function renderPlay() {
   }
 
   // Ansicht
-  for (const tab of $$('.view-switch button')) {
-    tab.setAttribute('aria-selected', String(tab.dataset.view === state.view));
-  }
   $('#view-buttons').hidden = state.view !== 'buttons';
   $('#view-board').hidden = state.view !== 'board';
   $('#markers').innerHTML = markersMarkup(state.pending);
@@ -529,13 +527,6 @@ function bindPlay() {
   for (const b of $$('.mult button')) {
     b.addEventListener('click', () => {
       state.mult = Number(b.dataset.mult);
-      renderPlay();
-    });
-  }
-  for (const tab of $$('.view-switch button')) {
-    tab.addEventListener('click', () => {
-      state.view = tab.dataset.view;
-      save();
       renderPlay();
     });
   }
@@ -596,6 +587,7 @@ function bindEnd() {
     const g = state.game;
     state.game = createGame({ mode: g.mode, names: g.players, settings: g.settings });
     state.pending = [];
+    state.view = state.setup.inputView === 'board' ? 'board' : 'buttons';
     save();
     show('play');
     renderPlay();

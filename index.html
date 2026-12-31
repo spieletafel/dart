@@ -96,6 +96,18 @@
           </div>
         </fieldset>
 
+        <fieldset class="card">
+          <legend>Eingabe</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-input">Eingabeart für dieses Spiel</span>
+            <div class="seg seg-wide" role="radiogroup" aria-labelledby="lbl-input" data-key="inputView">
+              <button type="button" role="radio" data-value="buttons" aria-checked="true">⌨️ Tasten</button>
+              <button type="button" role="radio" data-value="board" aria-checked="false">🎯 Scheibe</button>
+            </div>
+          </div>
+          <p class="hint muted">Wird beim Spielstart festgelegt und gilt für die ganze Partie.</p>
+        </fieldset>
+
         <fieldset class="card card-players">
           <legend>Spieler (1 bis 6)</legend>
           <ol id="player-inputs" class="player-inputs"></ol>
@@ -150,10 +162,6 @@
           <div class="dart-slots" id="dart-slots" aria-live="polite"></div>
 
           <div class="ctrl-row">
-            <div class="seg view-switch" role="tablist" aria-label="Eingabeansicht">
-              <button type="button" role="tab" id="tab-buttons" data-view="buttons" aria-selected="true" aria-controls="view-buttons" title="Tasten" aria-label="Tasten"><span class="ico" aria-hidden="true">⌨️</span><span class="lbl">Tasten</span></button>
-              <button type="button" role="tab" id="tab-board" data-view="board" aria-selected="false" aria-controls="view-board" title="Scheibe" aria-label="Scheibe"><span class="ico" aria-hidden="true">🎯</span><span class="lbl">Scheibe</span></button>
-            </div>
             <div class="seg mult" role="radiogroup" aria-label="Multiplikator">
               <button type="button" role="radio" data-mult="1" aria-checked="true" aria-label="Einfach">S</button>
               <button type="button" role="radio" data-mult="2" aria-checked="false" aria-label="Doppel">D</button>
@@ -161,7 +169,7 @@
             </div>
           </div>
 
-          <div id="view-buttons" class="pad" role="tabpanel" aria-labelledby="tab-buttons">
+          <div id="view-buttons" class="pad">
             <div class="numbers" id="numbers"></div>
             <div class="specials">
               <button type="button" class="key key-bull" id="key-bull"><b>Bull</b><small>25</small></button>
@@ -169,7 +177,7 @@
             </div>
           </div>
 
-          <div id="view-board" class="board-wrap" role="tabpanel" aria-labelledby="tab-board" hidden>
+          <div id="view-board" class="board-wrap" hidden>
             <svg id="board" viewBox="0 0 400 400" role="img" aria-label="Darts-Scheibe: auf ein Feld tippen, um einen Pfeil zu setzen"></svg>
           </div>
 
