@@ -495,7 +495,24 @@ function renderPlay() {
     if (!d) return '<div class="slot empty" aria-label="Pfeil offen"><span>–</span></div>';
     return `<div class="slot"><span class="slot-label">${dartShort(d)}</span><small>${dartValue(d)}</small></div>`;
   }).join('');
-  $('#turn-sum').textContent = String(state.pending.reduce((acc, d) => acc + dartValue(d), 0));
+  // Around the Clock: aktuelles Ziel groß, Punktesumme ausblenden.
+  // Das Ziel berücksichtigt die Pfeile dieser Aufnahme schon.
+  const chip = $('#target-chip');
+  const sumEl = $('#turn-sum').parentElement;
+  if (!isX01 && cur) {
+    const after = pendingDarts.length
+      ? analyze({ ...game, events: [...game.events, { darts: pendingDarts }] }).players[a.current]
+      : cur;
+    const done = after.target === null;
+    $('#target-val').textContent = done ? '✓' : after.target;
+    chip.hidden = false;
+    chip.classList.toggle('is-done', done);
+    sumEl.hidden = true;
+  } else {
+    chip.hidden = true;
+    sumEl.hidden = false;
+    $('#turn-sum').textContent = String(state.pending.reduce((acc, d) => acc + dartValue(d), 0));
+  }
 
   // Schaltflächen
   $('#btn-dart-back').disabled = lock || !state.pending.length;

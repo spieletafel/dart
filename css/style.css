@@ -1285,3 +1285,54 @@ dialog::backdrop {
     animation: none !important;
   }
 }
+
+/* ---------- Around the Clock: aktuelles Ziel prominent ---------- */
+
+.target-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 4px 12px 6px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+  flex: 0 0 auto;
+}
+
+.target-chip[hidden] {
+  display: none;
+}
+
+.target-chip .t-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.target-chip b {
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-chip.is-done {
+  background: var(--green);
+  color: #fff;
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .target-chip {
+    min-width: 70px;
+    padding: 2px 10px 4px;
+  }
+
+  .target-chip b {
+    font-size: 2rem;
+  }
+}
+
