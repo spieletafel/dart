@@ -186,13 +186,8 @@ async function setKeepAwake(on) {
 }
 
 function renderKeep() {
-  const on = state.keepAwake;
-  const btn = $('#btn-keep');
-  btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = !on ? 'Wach' : wake.mode ? 'Wach ✓' : 'Wach ✗';
-  btn.title = !on ? 'Bildschirm anlassen (aus)' : wake.mode ? 'Bildschirm bleibt an' : 'Dieser Browser kann den Bildschirm nicht wachhalten';
-  btn.classList.toggle('is-on', on && wake.mode !== null);
-  $('#keep-setup').checked = on;
+  // „Wach“ gibt es nur im Hauptmenü, nicht mehr in der Spielansicht
+  $('#keep-setup').checked = state.keepAwake;
 }
 
 // ---------- Einstellungen ----------
@@ -411,14 +406,22 @@ function commitTurn() {
 
 function undoTurn() {
   if (!state.game || waiting()) return;
+  // 1. Liegen Pfeile der laufenden Aufnahme im Puffer: nur den letzten Pfeil zurücknehmen
+  if (state.pending.length) {
+    state.pending = state.pending.slice(0, -1);
+    renderPlay();
+    return;
+  }
+  // 2. Sonst die letzte gespeicherte Aufnahme wieder öffnen, damit sie pfeilweise korrigiert werden kann
   if (!state.game.events.length) {
     toast('Nichts zum Zurücknehmen.');
     return;
   }
-  state.pending = [];
+  const last = state.game.events[state.game.events.length - 1];
+  state.pending = last.darts.map((d) => ({ n: d.n, m: d.m }));
   state.game = undoLast(state.game);
   save();
-  toast('Letzte Aufnahme zurückgenommen.');
+  toast('Aufnahme wieder geöffnet. Pfeile korrigieren oder aufnehmen.');
   renderPlay();
 }
 
@@ -519,7 +522,7 @@ function renderPlay() {
   // Schaltflächen
   $('#btn-dart-back').disabled = lock || !state.pending.length;
   $('#btn-commit').disabled = lock || !state.pending.length;
-  $('#btn-undo').disabled = lock || !game.events.length;
+  $('#btn-undo').disabled = lock || (!game.events.length && !state.pending.length);
   for (const b of $$('.mult button, #view-buttons button')) b.disabled = lock;
   for (const b of $$('#numbers .key-num')) {
     b.querySelector('small').textContent = String(Number(b.dataset.n) * state.mult);
@@ -568,7 +571,6 @@ function bindPlay() {
   $('#wait-now').addEventListener('click', finishWait);
   $('#wait-cancel').addEventListener('click', cancelWait);
   $('#btn-undo').addEventListener('click', undoTurn);
-  $('#btn-keep').addEventListener('click', () => setKeepAwake(!state.keepAwake));
   $('#btn-menu').addEventListener('click', () => {
     cancelWait();
     renderSetup();
