@@ -1477,3 +1477,12 @@ dialog::backdrop {
   }
 }
 
+/* Menü während eines laufenden Spiels: „Schließen“ oben rechts setzt das Spiel fort */
+.close-menu {
+  margin-left: auto;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 0.95rem;
+}
+
