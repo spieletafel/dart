@@ -638,6 +638,8 @@ function renderPlay() {
   // Ansicht
   $('#view-buttons').hidden = state.view !== 'buttons';
   $('#view-board').hidden = state.view !== 'board';
+  // S/D/T nur bei Tasten: auf der Scheibe bestimmt der getroffene Ring den Multiplikator
+  $('.ctrl-row').hidden = state.view === 'board';
   $('#markers').innerHTML = markersMarkup(state.pending);
 
   // Ist die Tafel offen, wird sie bei jeder Änderung mit aktualisiert
