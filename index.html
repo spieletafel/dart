@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Darts">
+  <meta name="description" content="Darts-Zähler für X01 und Around the Clock, für bis zu sechs Spieler. Offline nutzbar.">
+  <title>Darts-Zähler</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <main id="main">
+
+    <!-- ===== Einstellungen ===== -->
+    <section id="setup" class="screen" aria-labelledby="setup-title" hidden>
+      <header class="topbar">
+        <div class="title-block">
+          <h1 id="setup-title">Darts-Zähler</h1>
+          <p class="muted">Spielmodus und Spieler wählen</p>
+        </div>
+        <button type="button" id="btn-resume" class="close-fab" hidden aria-label="Menü schließen und Spiel fortsetzen" title="Schließen und Spiel fortsetzen">✕</button>
+      </header>
+
+      <form id="setup-form" class="setup-grid" novalidate>
+        <fieldset class="card">
+          <legend>Spielmodus</legend>
+          <div class="seg mode-grid" role="radiogroup" aria-label="Spielmodus" data-key="mode">
+            <button type="button" role="radio" data-value="x01" aria-checked="true">X01</button>
+            <button type="button" role="radio" data-value="atc" aria-checked="false">Around the Clock</button>
+            <button type="button" role="radio" data-value="cricket" aria-checked="false">Cricket</button>
+            <button type="button" role="radio" data-value="countup" aria-checked="false">Count-Up</button>
+            <button type="button" role="radio" data-value="killer" aria-checked="false">Killer</button>
+            <button type="button" role="radio" data-value="shanghai" aria-checked="false">Shanghai</button>
+          </div>
+          <p class="hint muted" id="mode-hint"></p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-x01" data-modes="x01">
+          <legend>X01-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-start">Startpunkte</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-start" data-key="start">
+              <button type="button" role="radio" data-value="301" aria-checked="false">301</button>
+              <button type="button" role="radio" data-value="501" aria-checked="true">501</button>
+              <button type="button" role="radio" data-value="701" aria-checked="false">701</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label" id="lbl-in">Einstieg</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-in" data-key="inRule">
+              <button type="button" role="radio" data-value="straight" aria-checked="true">Gerade</button>
+              <button type="button" role="radio" data-value="double" aria-checked="false">Double-in</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label" id="lbl-out">Ausstieg</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-out" data-key="outRule">
+              <button type="button" role="radio" data-value="straight" aria-checked="false">Gerade</button>
+              <button type="button" role="radio" data-value="double" aria-checked="true">Double-out</button>
+              <button type="button" role="radio" data-value="master" aria-checked="false">Master-out</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label" id="lbl-legs">Legs zum Sieg</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-legs" data-key="legs">
+              <button type="button" role="radio" data-value="1" aria-checked="true">1</button>
+              <button type="button" role="radio" data-value="2" aria-checked="false">2</button>
+              <button type="button" role="radio" data-value="3" aria-checked="false">3</button>
+              <button type="button" role="radio" data-value="4" aria-checked="false">4</button>
+              <button type="button" role="radio" data-value="5" aria-checked="false">5</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card" id="opts-atc" data-modes="atc" hidden>
+          <legend>Around-the-Clock-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-bull">Bull als letztes Ziel</span>
+            <label class="switch">
+              <input type="checkbox" id="atc-bull" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text">Ja</span>
+            </label>
+          </div>
+          <div class="opt">
+            <span class="opt-label" id="lbl-ring">Zählende Ringe</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-ring" data-key="ring">
+              <button type="button" role="radio" data-value="any" aria-checked="true">Beliebig</button>
+              <button type="button" role="radio" data-value="single" aria-checked="false">Single</button>
+              <button type="button" role="radio" data-value="double" aria-checked="false">Double</button>
+              <button type="button" role="radio" data-value="triple" aria-checked="false">Triple</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card" id="opts-cricket" data-modes="cricket" hidden>
+          <legend>Cricket-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-cut">Cut-Throat</span>
+            <label class="switch">
+              <input type="checkbox" id="cut-throat">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text">Ja</span>
+            </label>
+          </div>
+          <p class="hint muted">Felder 15 bis 20 und Bull. Bei Cut-Throat bekommen die Gegner die Punkte, wer am wenigsten hat, gewinnt.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-countup" data-modes="countup" hidden>
+          <legend>Count-Up-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-cuRounds">Runden</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-cuRounds" data-key="cuRounds">
+              <button type="button" role="radio" data-value="8" aria-checked="true">8</button>
+              <button type="button" role="radio" data-value="10" aria-checked="false">10</button>
+              <button type="button" role="radio" data-value="12" aria-checked="false">12</button>
+            </div>
+          </div>
+          <p class="hint muted">Alle Pfeile zählen. Nach den Runden gewinnt die höchste Summe.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-killer" data-modes="killer" hidden>
+          <legend>Killer-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-lives">Leben</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-lives" data-key="lives">
+              <button type="button" role="radio" data-value="3" aria-checked="true">3</button>
+              <button type="button" role="radio" data-value="5" aria-checked="false">5</button>
+            </div>
+          </div>
+          <p class="hint muted">Jeder bekommt eine Zahl zugelost. Das Double der eigenen Zahl macht zum Killer. Als Killer kosten die Doppel der Gegner je ein Leben.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-shanghai" data-modes="shanghai" hidden>
+          <legend>Shanghai-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-shRounds">Runden</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-shRounds" data-key="shRounds">
+              <button type="button" role="radio" data-value="7" aria-checked="true">7</button>
+              <button type="button" role="radio" data-value="20" aria-checked="false">20</button>
+            </div>
+          </div>
+          <p class="hint muted">Runde r zählt das Feld r. Single, Double und Triple desselben Feldes in einer Aufnahme ist ein Shanghai und gewinnt sofort.</p>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Eingabe</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-input">Eingabeart</span>
+            <div class="seg seg-wide" role="radiogroup" aria-labelledby="lbl-input" data-key="inputView">
+              <button type="button" role="radio" data-value="buttons" aria-checked="true">⌨️ Tasten</button>
+              <button type="button" role="radio" data-value="board" aria-checked="false">🎯 Scheibe</button>
+            </div>
+          </div>
+          <p class="hint muted">Jederzeit im Menü änderbar. Die Änderung gilt sofort, auch im laufenden Spiel.</p>
+        </fieldset>
+
+        <fieldset class="card card-players">
+          <legend>Spieler (1 bis 6)</legend>
+          <ol id="player-inputs" class="player-inputs"></ol>
+          <button type="button" id="btn-add-player" class="ghost">+ Spieler hinzufügen</button>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Anzeige</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-keep">Bildschirm anlassen</span>
+            <label class="switch">
+              <input type="checkbox" id="keep-setup" aria-labelledby="lbl-keep">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text">Ja</span>
+            </label>
+          </div>
+          <p class="hint muted">Verhindert, dass sich Handy oder Tablet während des Spiels sperren. Der Akku verbraucht dabei mehr Strom.</p>
+        </fieldset>
+
+        <div class="setup-submit">
+          <button type="submit" class="primary big">Spiel starten</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Spiel ===== -->
+    <section id="play" class="screen screen-play" aria-labelledby="play-title" hidden>
+      <header class="topbar play-top">
+        <div class="title-block">
+          <h1 id="play-title">X01</h1>
+          <p class="muted" id="play-sub"></p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-undo" class="ghost chip undo-btn" title="Rückgängig: letzten Pfeil zurücknehmen, sonst letzte Aufnahme wieder öffnen" aria-label="Rückgängig">↶</button>
+          <button type="button" id="btn-board" class="ghost chip" title="Tafel anzeigen (nur lesen)" aria-haspopup="dialog">📋 Tafel</button>
+          <button type="button" id="btn-menu" class="ghost chip">Menü</button>
+        </div>
+      </header>
+
+      <div class="play-layout">
+        <section class="scoreboard" id="scoreboard" aria-label="Spielstand"></section>
+
+        <section class="input-panel" aria-label="Eingabe der Aufnahme">
+          <div class="turn-head">
+            <div class="turn-who">
+              <p class="turn-name" id="current-name"></p>
+              <p class="turn-hint" id="turn-hint" aria-live="polite"></p>
+            </div>
+            <p class="turn-sum"><span id="turn-sum">0</span><span class="muted"> Pkt.</span></p>
+            <div class="target-chip" id="target-chip" hidden aria-live="polite">
+              <span class="t-label">Ziel</span>
+              <b id="target-val">1</b>
+            </div>
+          </div>
+
+          <div class="dart-slots" id="dart-slots" aria-live="polite"></div>
+
+          <div class="ctrl-row">
+            <div class="seg mult" role="radiogroup" aria-label="Multiplikator">
+              <button type="button" role="radio" data-mult="1" aria-checked="true" aria-label="Einfach">S</button>
+              <button type="button" role="radio" data-mult="2" aria-checked="false" aria-label="Doppel">D</button>
+              <button type="button" role="radio" data-mult="3" aria-checked="false" aria-label="Triple">T</button>
+            </div>
+          </div>
+
+          <div id="view-buttons" class="pad">
+            <div class="numbers" id="numbers"></div>
+            <div class="specials">
+              <button type="button" class="key key-bull" id="key-bull"><b>Bull</b><small>25</small></button>
+              <button type="button" class="key key-miss" id="key-miss"><b>Fehlwurf</b><small>0</small></button>
+            </div>
+          </div>
+
+          <div id="view-board" class="board-wrap" hidden>
+            <svg id="board" viewBox="0 0 400 400" role="img" aria-label="Darts-Scheibe: auf ein Feld tippen, um einen Pfeil zu setzen"></svg>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="btn-dart-back" class="ghost" disabled>Pfeil zurück</button>
+            <button type="button" id="btn-commit" class="primary" disabled>Aufnehmen</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== Spielende ===== -->
+    <section id="end" class="screen" aria-labelledby="end-title" hidden>
+      <header class="topbar">
+        <div class="title-block">
+          <h1 id="end-title">Spielende</h1>
+          <p class="muted" id="end-sub"></p>
+        </div>
+      </header>
+      <div class="end-card" id="end-card"></div>
+      <div class="table-wrap">
+        <table id="stats-table"></table>
+      </div>
+      <div class="actions end-actions">
+        <button type="button" id="btn-rematch" class="primary">Rückspiel</button>
+        <button type="button" id="btn-new" class="ghost">Neues Spiel</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Countdown vor dem Speichern einer Aufnahme -->
+  <section id="wait" class="toast toast-wait" role="status" aria-live="polite" hidden>
+    <svg class="hourglass" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 2h12v3l-4 4.5 4 4.5V19H6v-5l4-4.5L6 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect class="sand" x="8.5" y="14.5" width="7" height="4.5" fill="currentColor"/>
+    </svg>
+    <div class="wait-text">
+      <p>Speichern in <b id="wait-sec">6</b> s</p>
+      <div class="bar" aria-hidden="true"><span id="wait-bar"></span></div>
+    </div>
+    <div class="wait-actions">
+      <button type="button" id="wait-cancel" class="ghost">Abbrechen</button>
+      <button type="button" id="wait-now" class="primary">Jetzt</button>
+    </div>
+  </section>
+
+  <!-- Tafel: schreibgeschützte Übersicht über das Leg -->
+  <dialog id="board-dialog" class="board-dialog" aria-labelledby="board-title">
+    <div class="bd-head">
+      <h2 id="board-title">Tafel</h2>
+      <button type="button" id="board-close" class="ghost chip">Schließen</button>
+    </div>
+    <div class="bd-legs" id="board-legs" role="group" aria-label="Leg wählen"></div>
+    <div class="bd-scroll">
+      <table class="bd-table" id="board-table"></table>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-text">
+    <form method="dialog" class="confirm-form">
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button type="submit" value="cancel" class="ghost">Abbrechen</button>
+        <button type="submit" value="ok" class="danger" id="confirm-ok">Ja</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
