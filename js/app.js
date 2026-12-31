@@ -105,6 +105,8 @@ function confirmDialog(text, okLabel = 'Ja') {
 
 function show(name) {
   state.screen = name;
+  const board = $('#board-dialog');
+  if (board.open) board.close(); // Tafel gehört zum Spielbildschirm
   for (const id of ['setup', 'play', 'end']) $(`#${id}`).hidden = id !== name;
   window.scrollTo({ top: 0 });
   document.title = name === 'play' && state.game
@@ -531,6 +533,9 @@ function renderPlay() {
   $('#view-buttons').hidden = state.view !== 'buttons';
   $('#view-board').hidden = state.view !== 'board';
   $('#markers').innerHTML = markersMarkup(state.pending);
+
+  // Ist die Tafel offen, wird sie bei jeder Änderung mit aktualisiert
+  if ($('#board-dialog').open) renderBoard();
 }
 
 function bindPlay() {
