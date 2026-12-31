@@ -1342,13 +1342,17 @@ dialog::backdrop {
   width: min(96vw, 820px);
   max-height: 90dvh;
   padding: 0;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
+}
+
+/* Geschlossen bleibt die Tafel ausgeblendet. Nur offen wird sie als Flex-Spalte angezeigt. */
+.board-dialog:not([open]) {
+  display: none;
 }
 
 .board-dialog[open] {
   display: flex;
+  flex-direction: column;
 }
 
 .bd-head {
