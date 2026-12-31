@@ -571,6 +571,78 @@ function bindPlay() {
   });
 }
 
+// ---------- Tafel (schreibgeschützt) ----------
+
+let boardLeg = null; // gewähltes Leg, null = aktuelles
+
+function openBoard() {
+  if (!state.game) return;
+  boardLeg = null;
+  renderBoard();
+  const d = $('#board-dialog');
+  if (typeof d.showModal === 'function') d.showModal();
+  else d.setAttribute('open', '');
+}
+
+function renderBoard() {
+  const game = state.game;
+  if (!game) return;
+  const a = analyze(game);
+  const isX01 = game.mode === MODES.X01;
+  const legs = [...new Set(a.log.map((e) => e.leg))];
+  if (!legs.includes(a.leg)) legs.push(a.leg);
+  const sel = boardLeg ?? a.leg;
+
+  $('#board-legs').hidden = !isX01 || legs.length < 2;
+  $('#board-legs').innerHTML = legs
+    .map((L) => `<button type="button" class="chip" data-leg="${L}" aria-pressed="${L === sel}">Leg ${L}</button>`)
+    .join('');
+
+  const entries = a.log.filter((e) => e.leg === sel);
+  const perPlayer = a.players.map((_, pi) => entries.filter((e) => e.player === pi));
+  const rows = Math.max(0, ...perPlayer.map((v) => v.length));
+
+  // Spalten-Kopf: Name, Legs bzw. Fortschritt
+  const head = `<tr><th scope="col" class="bd-idx">#</th>${a.players
+    .map((p, pi) => `<th scope="col" class="${pi === a.current && sel === a.leg ? 'cur' : ''}"><span class="bd-name">${esc(p.name)}</span><small>${isX01 ? `${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `${p.progress} von ${a.total}`}</small></th>`)
+    .join('')}</tr>`;
+
+  // Zeilen: je Aufnahme eine Zeile, Spalten je Spieler
+  const cumHits = a.players.map(() => 0);
+  const body = [];
+  for (let r = 0; r < rows; r++) {
+    const cells = a.players.map((p, pi) => {
+      const e = perPlayer[pi][r];
+      if (!e) return '<td class="bd-empty"></td>';
+      const darts = e.darts.map(dartShort).join(' ');
+      if (isX01) {
+        if (e.bust) return `<td class="bd-bust"><b>Bust</b><small>${darts}</small></td>`;
+        if (e.finished) return `<td class="bd-done"><b>✓ Leg</b><small>${darts} = ${e.points}</small></td>`;
+        return `<td><b>${e.before - e.points}</b><small>${darts} · ${e.points}</small></td>`;
+      }
+      cumHits[pi] += e.hits;
+      const k = cumHits[pi];
+      const next = e.finished || k >= a.total ? '✓' : k < 20 ? String(k + 1) : 'Bull';
+      return `<td class="${e.finished ? 'bd-done' : ''}"><b>${next}</b><small>${darts} · ${e.hits} Tr.</small></td>`;
+    });
+    body.push(`<tr><th scope="row" class="bd-idx">${r + 1}</th>${cells.join('')}</tr>`);
+  }
+  if (!body.length) body.push(`<tr><td class="bd-note" colspan="${a.players.length + 1}">Noch keine Aufnahme in diesem Leg.</td></tr>`);
+
+  $('#board-table').innerHTML = `<thead>${head}</thead><tbody>${body.join('')}</tbody>`;
+}
+
+function bindBoard() {
+  $('#btn-board').addEventListener('click', openBoard);
+  $('#board-close').addEventListener('click', () => $('#board-dialog').close());
+  $('#board-legs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-leg]');
+    if (!b) return;
+    boardLeg = Number(b.dataset.leg);
+    renderBoard();
+  });
+}
+
 // ---------- Spielende ----------
 
 function renderEnd() {
@@ -628,6 +700,7 @@ function init() {
   bindSetup();
   bindPlay();
   bindEnd();
+  bindBoard();
   renderSetup();
 
   document.addEventListener('visibilitychange', () => {

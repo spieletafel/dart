@@ -142,6 +142,7 @@
         </div>
         <div class="topbar-actions">
           <button type="button" id="btn-undo" class="ghost chip" title="Letzte Aufnahme zurücknehmen">Rückgängig</button>
+          <button type="button" id="btn-board" class="ghost chip" title="Tafel anzeigen (nur lesen)" aria-haspopup="dialog">📋 Tafel</button>
           <button type="button" id="btn-keep" class="ghost chip" aria-pressed="false" title="Bildschirm anlassen">Wach: aus</button>
           <button type="button" id="btn-menu" class="ghost chip">Menü</button>
         </div>
@@ -228,6 +229,18 @@
       <button type="button" id="wait-now" class="primary">Jetzt</button>
     </div>
   </section>
+
+  <!-- Tafel: schreibgeschützte Übersicht über das Leg -->
+  <dialog id="board-dialog" class="board-dialog" aria-labelledby="board-title">
+    <div class="bd-head">
+      <h2 id="board-title">Tafel</h2>
+      <button type="button" id="board-close" class="ghost chip">Schließen</button>
+    </div>
+    <div class="bd-legs" id="board-legs" role="group" aria-label="Leg wählen"></div>
+    <div class="bd-scroll">
+      <table class="bd-table" id="board-table"></table>
+    </div>
+  </dialog>
 
   <dialog id="confirm" aria-labelledby="confirm-text">
     <form method="dialog" class="confirm-form">

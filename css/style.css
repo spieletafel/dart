@@ -1336,3 +1336,140 @@ dialog::backdrop {
   }
 }
 
+/* ---------- Tafel (schreibgeschützt, Dialog) ---------- */
+
+.board-dialog {
+  width: min(96vw, 820px);
+  max-height: 90dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.board-dialog[open] {
+  display: flex;
+}
+
+.bd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bd-head h2 {
+  font-size: 1.2rem;
+}
+
+.bd-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px 0;
+}
+
+.bd-legs .chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.bd-scroll {
+  overflow: auto;
+  padding: 10px 0 14px;
+}
+
+.bd-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-table th,
+.bd-table td {
+  padding: 6px 8px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  min-width: 70px;
+}
+
+.bd-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.bd-table .bd-idx {
+  min-width: 28px;
+  color: var(--muted);
+  font-weight: 700;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+.bd-table thead .bd-idx {
+  z-index: 3;
+}
+
+.bd-table th.cur {
+  color: var(--accent);
+}
+
+.bd-name {
+  display: block;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 800;
+}
+
+.bd-table thead small,
+.bd-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.bd-table td b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.bd-table td.bd-bust b {
+  color: var(--red);
+}
+
+.bd-table td.bd-done b {
+  color: var(--green);
+}
+
+.bd-table td.bd-note {
+  color: var(--muted);
+  padding: 16px;
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .bd-table th,
+  .bd-table td {
+    min-width: 56px;
+    padding: 5px 4px;
+  }
+
+  .bd-table td b {
+    font-size: 1.05rem;
+  }
+
+  .bd-name {
+    max-width: 70px;
+  }
+}
+
