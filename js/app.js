@@ -21,6 +21,7 @@ import {
 import { boardMarkup, dartAt, markersMarkup, svgPoint } from './dartboard.js';
 
 const STORAGE_KEY = 'zaehler-darts:v1';
+const COUNTDOWN_MS = 6000;
 const LABEL = {
   inRule: { straight: 'Gerade', double: 'Double-in' },
   outRule: { straight: 'Gerade', double: 'Double-out', master: 'Master-out' },
@@ -63,11 +64,18 @@ const state = {
   view: saved?.view === 'board' ? 'board' : 'buttons',
   mult: 1,
   setup: { ...defaultSetup(), ...(saved?.setup ?? {}) },
+  keepAwake: saved?.keepAwake === true,
+  wait: null,      // Countdown vor dem Speichern: { endAt, timeout, tick }
 };
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ game: state.game, view: state.view, setup: state.setup }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      game: state.game,
+      view: state.view,
+      setup: state.setup,
+      keepAwake: state.keepAwake,
+    }));
   } catch {
     toast('Speichern im Browser nicht möglich.');
   }
@@ -108,6 +116,83 @@ function modeTitle(game) {
   return game.mode === MODES.X01 ? `X01 · ${game.settings.start}` : 'Around the Clock';
 }
 
+// ---------- Wachhalten (Bildschirm bleibt an) ----------
+// 1. Screen Wake Lock API, nur über HTTPS oder localhost verfügbar.
+// 2. Rückfall: stummes Mini-Video in Schleife. Mobile Browser halten den Bildschirm dabei an.
+
+const wake = { sentinel: null, video: null, mode: null };
+
+function keepVideo() {
+  if (wake.video) return wake.video;
+  const v = document.createElement('video');
+  v.muted = true;
+  v.loop = true;
+  v.playsInline = true;
+  v.preload = 'auto';
+  v.setAttribute('playsinline', '');
+  v.setAttribute('muted', '');
+  v.setAttribute('aria-hidden', 'true');
+  Object.assign(v.style, { position: 'fixed', left: '0', bottom: '0', width: '2px', height: '2px', opacity: '0', pointerEvents: 'none' });
+  v.innerHTML = '<source src="media/keepalive.webm" type="video/webm"><source src="media/keepalive.mp4" type="video/mp4">';
+  document.body.append(v);
+  wake.video = v;
+  return v;
+}
+
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator) || !window.isSecureContext) return false;
+  try {
+    wake.sentinel = await navigator.wakeLock.request('screen');
+    wake.sentinel.addEventListener('release', () => {
+      wake.sentinel = null;
+      if (wake.mode === 'lock') wake.mode = null;
+      renderKeep();
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function startKeepAwake() {
+  // Das Video wird sofort gestartet, damit der Browser es aus der Tipp-Geste heraus erlaubt.
+  const videoPlaying = keepVideo().play().then(() => true, () => false);
+  const locked = await requestWakeLock();
+  const videoOk = await videoPlaying;
+  wake.mode = locked ? 'lock' : videoOk ? 'video' : null;
+  renderKeep();
+  return wake.mode !== null;
+}
+
+function stopKeepAwake() {
+  wake.video?.pause();
+  wake.sentinel?.release?.().catch(() => {});
+  wake.sentinel = null;
+  wake.mode = null;
+}
+
+async function setKeepAwake(on) {
+  state.keepAwake = on;
+  save();
+  if (on) {
+    const ok = await startKeepAwake();
+    if (!ok) toast('Dieser Browser kann den Bildschirm nicht wachhalten.');
+  } else {
+    stopKeepAwake();
+  }
+  renderKeep();
+}
+
+function renderKeep() {
+  const on = state.keepAwake;
+  const btn = $('#btn-keep');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = !on ? 'Wach' : wake.mode ? 'Wach ✓' : 'Wach ✗';
+  btn.title = !on ? 'Bildschirm anlassen (aus)' : wake.mode ? 'Bildschirm bleibt an' : 'Dieser Browser kann den Bildschirm nicht wachhalten';
+  btn.classList.toggle('is-on', on && wake.mode !== null);
+  $('#keep-setup').checked = on;
+}
+
 // ---------- Einstellungen ----------
 
 function renderSetup() {
@@ -115,8 +200,7 @@ function renderSetup() {
   for (const seg of $$('#setup-form .seg[data-key]')) {
     const key = seg.dataset.key;
     for (const b of $$('button[data-value]', seg)) {
-      const on = String(s[key]) === b.dataset.value;
-      b.setAttribute('aria-checked', String(on));
+      b.setAttribute('aria-checked', String(String(s[key]) === b.dataset.value));
     }
   }
   const isX01 = s.mode === MODES.X01;
@@ -129,6 +213,7 @@ function renderSetup() {
 
   renderNames();
   $('#btn-resume').hidden = !(state.game && !isFinished(state.game));
+  renderKeep();
 }
 
 function renderNames() {
@@ -162,6 +247,7 @@ function bindSetup() {
     state.setup.bull = e.target.checked;
     save();
   });
+  $('#keep-setup').addEventListener('change', (e) => setKeepAwake(e.target.checked));
   $('#player-inputs').addEventListener('input', (e) => {
     const i = Number(e.target.dataset.i);
     if (Number.isInteger(i)) {
@@ -201,6 +287,7 @@ function bindSetup() {
       const ok = await confirmDialog('Das laufende Spiel wird verworfen. Neues Spiel starten?', 'Verwerfen');
       if (!ok) return;
     }
+    clearWait();
     state.game = game;
     state.pending = [];
     save();
@@ -225,23 +312,70 @@ function buildBoard() {
   const svg = $('#board');
   svg.innerHTML = `<g>${boardMarkup()}</g><g id="markers"></g>`;
   svg.addEventListener('click', (e) => {
-    if (!state.game || isFinished(state.game)) return;
+    if (!state.game || isFinished(state.game) || waiting()) return;
     const p = svgPoint(svg, e.clientX, e.clientY);
     addDart(dartAt(p.x, p.y));
   });
 }
 
+const waiting = () => state.wait !== null;
+
+/** Pfeil setzen. Ist die Aufnahme vollständig (3 Pfeile, Bust oder Ende), startet der Countdown. */
 function addDart(d) {
-  if (!state.game || isFinished(state.game)) return;
+  if (!state.game || isFinished(state.game) || waiting()) return;
   if (state.pending.length >= MAX_DARTS) return;
   state.pending = [...state.pending, d];
   const pv = previewTurn(state.game, state.pending.map(stripPos));
   if (state.pending.length >= MAX_DARTS || pv?.bust || pv?.finished) {
-    commitTurn();
+    beginWait();
   } else {
     renderPlay();
   }
 }
+
+// ---------- Countdown vor dem Speichern ----------
+
+function beginWait() {
+  if (waiting()) return;
+  state.wait = { endAt: Date.now() + COUNTDOWN_MS, timeout: null, tick: null };
+  state.wait.timeout = setTimeout(finishWait, COUNTDOWN_MS);
+  state.wait.tick = setInterval(tickWait, 200);
+  $('#wait').hidden = false;
+  tickWait();
+  renderPlay();
+}
+
+function tickWait() {
+  const w = state.wait;
+  if (!w) return;
+  const remaining = Math.max(0, w.endAt - Date.now());
+  $('#wait-sec').textContent = String(Math.ceil(remaining / 1000));
+  $('#wait-bar').style.transform = `scaleX(${(remaining / COUNTDOWN_MS).toFixed(3)})`;
+  if (remaining <= 0) finishWait(); // Falls der Timer im Hintergrund verzögert war
+}
+
+function clearWait() {
+  const w = state.wait;
+  if (!w) return;
+  clearTimeout(w.timeout);
+  clearInterval(w.tick);
+  state.wait = null;
+  $('#wait').hidden = true;
+}
+
+function finishWait() {
+  clearWait();
+  commitTurn();
+}
+
+function cancelWait() {
+  if (!waiting()) return;
+  clearWait();
+  renderPlay();
+  toast('Abgebrochen. Die Pfeile bleiben zum Korrigieren stehen.');
+}
+
+// ---------- Aufnahme speichern ----------
 
 function commitTurn() {
   if (!state.pending.length || !state.game) return;
@@ -268,7 +402,7 @@ function commitTurn() {
 }
 
 function undoTurn() {
-  if (!state.game) return;
+  if (!state.game || waiting()) return;
   if (!state.game.events.length) {
     toast('Nichts zum Zurücknehmen.');
     return;
@@ -280,14 +414,6 @@ function undoTurn() {
   renderPlay();
 }
 
-/** Restpunkte des Spielers am Wurf, inklusive der Pfeile, die schon gesetzt sind. */
-function remainingFor(a, pv) {
-  const cur = a.players[a.current];
-  if (a.mode !== MODES.X01 || !cur) return null;
-  if (pv && !pv.bust) return pv.before - pv.points;
-  return cur.score;
-}
-
 function renderPlay() {
   const game = state.game;
   if (!game) return;
@@ -296,32 +422,34 @@ function renderPlay() {
   const pendingDarts = state.pending.map(stripPos);
   const pv = pendingDarts.length ? previewTurn(game, pendingDarts) : null;
   const left = MAX_DARTS - state.pending.length;
+  const lock = waiting();
+
+  const root = $('#play');
+  root.dataset.view = state.view;
+  root.classList.toggle('is-waiting', lock);
 
   $('#play-title').textContent = modeTitle(game);
   $('#play-sub').textContent = isX01
-    ? `Leg ${a.leg} · ${LABEL.inRule[game.settings.inRule]} · ${LABEL.outRule[game.settings.outRule]} · ${game.settings.legs === 1 ? 'Ein Leg' : `${game.settings.legs} Legs zum Sieg`}`
+    ? `Leg ${a.leg} · ${LABEL.inRule[game.settings.inRule]} · ${LABEL.outRule[game.settings.outRule]}${game.settings.legs > 1 ? ` · ${game.settings.legs} Legs` : ''}`
     : `${LABEL.ring[game.settings.ring]} · ${game.settings.bull ? 'mit Bull' : 'ohne Bull'}`;
 
-  // Spielstand
-  $('#scoreboard').innerHTML = a.players
+  // Spielstand: kompakte Karten, Anzahl Spalten richtet sich nach der Spielerzahl
+  const sb = $('#scoreboard');
+  sb.style.setProperty('--cols', String(a.players.length <= 2 ? a.players.length : 3));
+  sb.innerHTML = a.players
     .map((p, i) => {
       const current = i === a.current;
       const st = p.stats;
       let main;
-      let detail;
+      let meta;
       if (isX01) {
         main = `<div class="score">${p.score}</div>`;
         const notOpen = game.settings.inRule === 'double' && !p.opened && p.score === game.settings.start;
-        const co = current ? suggestCheckout(remainingFor(a, pv), game.settings.outRule) : null;
-        const coText = co && co.length <= left
-          ? `<p class="checkout">Checkout: <b>${co.map(dartShort).join(' · ')}</b></p>`
-          : '';
-        detail = `<p class="meta">Ø ${threeDartAverage(st).toFixed(1)} · ${st.darts} Pfeile${p.legs ? ` · ${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : ''}${notOpen ? ' · noch nicht offen' : ''}</p>${coText}`;
+        meta = `Ø ${threeDartAverage(st).toFixed(1)} · ${st.darts} Pf.${p.legs ? ` · ${p.legs} L` : ''}${notOpen ? ' · zu' : ''}`;
       } else {
         const pct = Math.round((p.progress / a.total) * 100);
-        main = `<div class="score">${p.target ?? '✓'}</div>`;
-        detail = `<div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
-          <p class="meta">${p.progress} von ${a.total} · ${st.hits} Treffer · ${st.darts} Pfeile</p>`;
+        main = `<div class="score">${p.target ?? '✓'}</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
+        meta = `${p.progress}/${a.total} · ${st.hits} Tr.`;
       }
       return `
         <article class="player${current ? ' current' : ''}" aria-current="${current ? 'true' : 'false'}">
@@ -330,20 +458,26 @@ function renderPlay() {
             ${current ? '<span class="badge">am Wurf</span>' : ''}
           </header>
           ${main}
-          ${detail}
+          <p class="meta">${meta}</p>
         </article>`;
     })
     .join('');
 
-  // Am Wurf und Hinweis
+  // Am Wurf, Hinweis und Checkout
   const cur = a.players[a.current];
   $('#current-name').textContent = cur ? cur.name : 'Spielende';
   let hint = '';
   if (isX01 && cur) {
-    if (!pv) hint = `Rest ${cur.score}`;
-    else if (pv.bust) hint = 'Überworfen. Die Aufnahme zählt nicht.';
-    else if (pv.finished) hint = 'Ausgecheckt!';
-    else hint = `Rest danach ${pv.before - pv.points}`;
+    if (pv?.bust) {
+      hint = 'Überworfen – zählt 0';
+    } else if (pv?.finished) {
+      hint = 'Ausgecheckt!';
+    } else {
+      const rest = pv ? pv.before - pv.points : cur.score;
+      hint = `Rest ${rest}`;
+      const co = suggestCheckout(rest, game.settings.outRule);
+      if (co && co.length <= left) hint += ` · Checkout ${co.map(dartShort).join(' · ')}`;
+    }
   } else if (cur) {
     hint = pv?.finished ? 'Alle Ziele erreicht!' : `Ziel: ${cur.target}`;
   }
@@ -352,29 +486,27 @@ function renderPlay() {
   // Pfeil-Chips
   $('#dart-slots').innerHTML = Array.from({ length: MAX_DARTS }, (_, i) => {
     const d = state.pending[i];
-    if (!d) return `<div class="slot empty" aria-label="Pfeil ${i + 1} offen"><span>–</span></div>`;
+    if (!d) return '<div class="slot empty" aria-label="Pfeil offen"><span>–</span></div>';
     return `<div class="slot"><span class="slot-label">${dartShort(d)}</span><small>${dartValue(d)}</small></div>`;
   }).join('');
-  const sum = state.pending.reduce((acc, d) => acc + dartValue(d), 0);
-  $('#turn-sum').textContent = String(sum);
-  $('#btn-dart-back').disabled = !state.pending.length;
-  $('#btn-commit').disabled = !state.pending.length;
-  $('#btn-undo').disabled = !game.events.length;
+  $('#turn-sum').textContent = String(state.pending.reduce((acc, d) => acc + dartValue(d), 0));
 
-  // Tasten aktualisieren
+  // Schaltflächen
+  $('#btn-dart-back').disabled = lock || !state.pending.length;
+  $('#btn-commit').disabled = lock || !state.pending.length;
+  $('#btn-undo').disabled = lock || !game.events.length;
+  for (const b of $$('.mult button, #view-buttons button')) b.disabled = lock;
   for (const b of $$('#numbers .key-num')) {
-    const n = Number(b.dataset.n);
-    b.querySelector('small').textContent = String(n * state.mult);
+    b.querySelector('small').textContent = String(Number(b.dataset.n) * state.mult);
   }
-  $('#key-bull small').textContent = state.mult === 2 ? 'DB · 50' : '25';
+  $('#key-bull small').textContent = state.mult === 2 ? 'DB 50' : '25';
   for (const b of $$('.mult button')) {
     b.setAttribute('aria-checked', String(Number(b.dataset.mult) === state.mult));
   }
 
   // Ansicht
   for (const tab of $$('.view-switch button')) {
-    const on = tab.dataset.view === state.view;
-    tab.setAttribute('aria-selected', String(on));
+    tab.setAttribute('aria-selected', String(tab.dataset.view === state.view));
   }
   $('#view-buttons').hidden = state.view !== 'buttons';
   $('#view-board').hidden = state.view !== 'board';
@@ -408,12 +540,19 @@ function bindPlay() {
   }
 
   $('#btn-dart-back').addEventListener('click', () => {
+    if (waiting()) return;
     state.pending = state.pending.slice(0, -1);
     renderPlay();
   });
-  $('#btn-commit').addEventListener('click', commitTurn);
+  $('#btn-commit').addEventListener('click', () => {
+    if (!waiting()) commitTurn();
+  });
+  $('#wait-now').addEventListener('click', finishWait);
+  $('#wait-cancel').addEventListener('click', cancelWait);
   $('#btn-undo').addEventListener('click', undoTurn);
+  $('#btn-keep').addEventListener('click', () => setKeepAwake(!state.keepAwake));
   $('#btn-menu').addEventListener('click', () => {
+    cancelWait();
     renderSetup();
     show('setup');
   });
@@ -477,6 +616,11 @@ function init() {
   bindEnd();
   renderSetup();
 
+  document.addEventListener('visibilitychange', () => {
+    // Nach Rückkehr in den Vordergrund Sperre und Video neu anfordern
+    if (document.visibilityState === 'visible' && state.keepAwake) startKeepAwake();
+  });
+
   if (state.game && isFinished(state.game)) {
     renderEnd();
     show('end');
@@ -486,6 +630,7 @@ function init() {
   } else {
     show('setup');
   }
+  if (state.keepAwake) startKeepAwake();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

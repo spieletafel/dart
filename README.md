@@ -14,10 +14,12 @@ Eine responsive Web-App (PWA) zum Zählen beim Darts: **X01** und **Around the C
   - Zählende Ringe: beliebig, nur Single, nur Double oder nur Triple
 - **Eingabe in zwei Ansichten**
   - *Tasten*: Felder 1 bis 20, Bull und Fehlwurf, mit Multiplikator Einfach, Doppel oder Triple. Jede Taste zeigt den Punktewert
-  - *Scheibe*: auf das Feld tippen. Die Scheibe zeigt die gesetzten Pfeile
-- Bis zu 3 Pfeile pro Aufnahme. Die Aufnahme wird automatisch gespeichert, wenn 3 Pfeile gesetzt, überworfen oder das Ziel erreicht ist
+  - *Scheibe*: auf das Feld tippen. Doppel-, Triple- und Bull-Ringe sind für die Touch-Bedienung deutlich vergrößert. Die Scheibe zeigt die gesetzten Pfeile
+- Bis zu 3 Pfeile pro Aufnahme. Ist die Aufnahme vollständig (3 Pfeile, Überwurf oder Ziel erreicht), startet ein **6-Sekunden-Countdown** mit Sanduhr. Mit „Abbrechen“ bleiben die Pfeile zum Korrigieren stehen, mit „Jetzt“ wird sofort gespeichert
 - **Rückgängig** nimmt die letzte Aufnahme zurück. **Pfeil zurück** entfernt den letzten Pfeil der laufenden Aufnahme
 - Spielende mit Statistik (Ø, höchste Aufnahme, 180er, Überworfen, Trefferquote) und Rückspiel
+- **Bildschirm anlassen** (Schalter „Wach“): verhindert die Sperre von Handy und Tablet während des Spiels. Nutzt die Screen Wake Lock API, auf Browsern ohne HTTPS oder localhost ein stummes Hintergrundvideo
+- Optimiert für Handy hochkant ohne Scrollen (z. B. Samsung A35), Tablet hoch- und querformat
 - Alles bleibt lokal im Browser (`localStorage`), es gibt kein Konto und keinen Server
 
 Die Regeln stehen ausführlich in [docs/regeln.md](docs/regeln.md).
@@ -48,4 +50,4 @@ Ein Spiel ist eine Liste von Aufnahmen. Der Stand wird bei jeder Anzeige aus die
 
 - Sets sind noch nicht umgesetzt, nur Legs
 - Cricket ist noch nicht umgesetzt
-- Die Scheibe ist eine vereinfachte Darstellung. Die Feldgrenzen sind maßstabsgetreu, aber ohne Drahtdetails
+- Die Scheibe ist **nicht maßstabsgetreu**: Doppel-, Triple- und Bull-Ringe sind bewusst breiter, damit sie mit dem Finger leichter zu treffen sind

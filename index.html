@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Darts">
@@ -102,6 +102,19 @@
           <button type="button" id="btn-add-player" class="ghost">+ Spieler hinzufügen</button>
         </fieldset>
 
+        <fieldset class="card">
+          <legend>Anzeige</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-keep">Bildschirm anlassen</span>
+            <label class="switch">
+              <input type="checkbox" id="keep-setup" aria-labelledby="lbl-keep">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text">Ja</span>
+            </label>
+          </div>
+          <p class="hint muted">Verhindert, dass sich Handy oder Tablet während des Spiels sperren. Der Akku verbraucht dabei mehr Strom.</p>
+        </fieldset>
+
         <div class="setup-submit">
           <button type="submit" class="primary big">Spiel starten</button>
         </div>
@@ -109,15 +122,16 @@
     </section>
 
     <!-- ===== Spiel ===== -->
-    <section id="play" class="screen" aria-labelledby="play-title" hidden>
-      <header class="topbar">
+    <section id="play" class="screen screen-play" aria-labelledby="play-title" hidden>
+      <header class="topbar play-top">
         <div class="title-block">
           <h1 id="play-title">X01</h1>
           <p class="muted" id="play-sub"></p>
         </div>
         <div class="topbar-actions">
-          <button type="button" id="btn-undo" class="ghost" title="Letzte Aufnahme zurücknehmen">Rückgängig</button>
-          <button type="button" id="btn-menu" class="ghost">Einstellungen</button>
+          <button type="button" id="btn-undo" class="ghost chip" title="Letzte Aufnahme zurücknehmen">Rückgängig</button>
+          <button type="button" id="btn-keep" class="ghost chip" aria-pressed="false" title="Bildschirm anlassen">Wach: aus</button>
+          <button type="button" id="btn-menu" class="ghost chip">Menü</button>
         </div>
       </header>
 
@@ -126,27 +140,28 @@
 
         <section class="input-panel" aria-label="Eingabe der Aufnahme">
           <div class="turn-head">
-            <div>
-              <p class="muted small">Am Wurf</p>
+            <div class="turn-who">
               <p class="turn-name" id="current-name"></p>
+              <p class="turn-hint" id="turn-hint" aria-live="polite"></p>
             </div>
-            <p class="turn-hint" id="turn-hint" aria-live="polite"></p>
+            <p class="turn-sum"><span id="turn-sum">0</span><span class="muted"> Pkt.</span></p>
           </div>
 
           <div class="dart-slots" id="dart-slots" aria-live="polite"></div>
-          <p class="turn-sum"><span id="turn-sum">0</span> <span class="muted">Punkte in dieser Aufnahme</span></p>
 
-          <div class="seg seg-wide view-switch" role="tablist" aria-label="Eingabeansicht">
-            <button type="button" role="tab" id="tab-buttons" data-view="buttons" aria-selected="true" aria-controls="view-buttons">Tasten</button>
-            <button type="button" role="tab" id="tab-board" data-view="board" aria-selected="false" aria-controls="view-board">Scheibe</button>
+          <div class="ctrl-row">
+            <div class="seg view-switch" role="tablist" aria-label="Eingabeansicht">
+              <button type="button" role="tab" id="tab-buttons" data-view="buttons" aria-selected="true" aria-controls="view-buttons">Tasten</button>
+              <button type="button" role="tab" id="tab-board" data-view="board" aria-selected="false" aria-controls="view-board">Scheibe</button>
+            </div>
+            <div class="seg mult" role="radiogroup" aria-label="Multiplikator">
+              <button type="button" role="radio" data-mult="1" aria-checked="true" aria-label="Einfach">S</button>
+              <button type="button" role="radio" data-mult="2" aria-checked="false" aria-label="Doppel">D</button>
+              <button type="button" role="radio" data-mult="3" aria-checked="false" aria-label="Triple">T</button>
+            </div>
           </div>
 
           <div id="view-buttons" class="pad" role="tabpanel" aria-labelledby="tab-buttons">
-            <div class="seg seg-wide mult" role="radiogroup" aria-label="Multiplikator">
-              <button type="button" role="radio" data-mult="1" aria-checked="true">Einfach</button>
-              <button type="button" role="radio" data-mult="2" aria-checked="false">Doppel</button>
-              <button type="button" role="radio" data-mult="3" aria-checked="false">Triple</button>
-            </div>
             <div class="numbers" id="numbers"></div>
             <div class="specials">
               <button type="button" class="key key-bull" id="key-bull"><b>Bull</b><small>25</small></button>
@@ -185,6 +200,22 @@
     </section>
 
   </main>
+
+  <!-- Countdown vor dem Speichern einer Aufnahme -->
+  <section id="wait" class="toast toast-wait" role="status" aria-live="polite" hidden>
+    <svg class="hourglass" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 2h12v3l-4 4.5 4 4.5V19H6v-5l4-4.5L6 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect class="sand" x="8.5" y="14.5" width="7" height="4.5" fill="currentColor"/>
+    </svg>
+    <div class="wait-text">
+      <p>Speichern in <b id="wait-sec">6</b> s</p>
+      <div class="bar" aria-hidden="true"><span id="wait-bar"></span></div>
+    </div>
+    <div class="wait-actions">
+      <button type="button" id="wait-cancel" class="ghost">Abbrechen</button>
+      <button type="button" id="wait-now" class="primary">Jetzt</button>
+    </div>
+  </section>
 
   <dialog id="confirm" aria-labelledby="confirm-text">
     <form method="dialog" class="confirm-form">

@@ -1,6 +1,6 @@
 // Service Worker: die App funktioniert nach dem ersten Laden auch offline.
 // Bei jeder Änderung an den Dateien CACHE hochzählen, sonst bleibt die alte Version im Cache.
-const CACHE = 'darts-zaehler-v1';
+const CACHE = 'darts-zaehler-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   './js/dartboard.js',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './media/keepalive.webm',
+  './media/keepalive.mp4',
 ];
 
 self.addEventListener('install', (event) => {

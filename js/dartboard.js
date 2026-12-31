@@ -6,15 +6,17 @@ import { BOARD_ORDER, dart, MISS } from './game.js';
 export const VIEWBOX = 400;
 const C = VIEWBOX / 2;
 
-// Radien in SVG-Einheiten (Maßstab 0,97 der Originalmaße einer Scheibe mit 340 mm Durchmesser)
+// Radien in SVG-Einheiten. Bewusst NICHT maßstabsgetreu: Doppel-, Triple- und Bull-Felder
+// sind für die Touch-Bedienung deutlich breiter als auf einer echten Scheibe. Die einfachen
+// Felder werden dafür schmaler. Die Reihenfolge der Felder bleibt gleich.
 export const RADII = Object.freeze({
-  bull: 6.2,        // Doppel-Bull (50), innen
-  bullOuter: 15.4,  // Einfach-Bull (25)
-  tripleIn: 96,     // Beginn des Triple-Rings
-  tripleOut: 103.8, // Ende des Triple-Rings
-  doubleIn: 157.1,  // Beginn des Double-Rings
-  outer: 164.9,     // Außenkante der Scheibe
-  label: 180,       // Position der Zahlen
+  bull: 14,       // Doppel-Bull (50), innen, Durchmesser 28
+  bullOuter: 28,  // Einfach-Bull (25), Durchmesser 56
+  tripleIn: 92,   // Beginn des Triple-Rings
+  tripleOut: 118, // Ende des Triple-Rings (Breite 26)
+  doubleIn: 146,  // Beginn des Double-Rings
+  outer: 168,     // Außenkante der Scheibe (Double-Breite 22)
+  label: 182,     // Position der Zahlen außerhalb des Rings
 });
 
 const COLORS = Object.freeze({
@@ -81,8 +83,10 @@ export function boardMarkup() {
   // Zahlen
   BOARD_ORDER.forEach((num, i) => {
     const [x, y] = polar(RADII.label, i * 18);
+    // Dunkle Plakette hinter jeder Zahl, damit sie auf hellem und dunklem Grund lesbar bleibt
+    parts.push(`<circle cx="${f(x)}" cy="${f(y)}" r="11" fill="${COLORS.rim}"/>`);
     parts.push(
-      `<text x="${f(x)}" y="${f(y)}" fill="${COLORS.text}" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="system-ui, sans-serif">${num}</text>`,
+      `<text x="${f(x)}" y="${f(y)}" fill="${COLORS.text}" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="system-ui, sans-serif">${num}</text>`,
     );
   });
 
