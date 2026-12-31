@@ -239,6 +239,10 @@ function bindSetup() {
       if (!b) return;
       const v = b.dataset.value;
       state.setup[seg.dataset.key] = /^\d+$/.test(v) ? Number(v) : v;
+      if (seg.dataset.key === 'inputView') {
+        // Eingabeart jederzeit im Menü änderbar: wirkt sofort auf das laufende Spiel
+        state.view = v === 'board' ? 'board' : 'buttons';
+      }
       save();
       renderSetup();
     });
@@ -290,7 +294,7 @@ function bindSetup() {
     clearWait();
     state.game = game;
     state.pending = [];
-    state.view = s.inputView === 'board' ? 'board' : 'buttons'; // einmalig beim Spielstart
+    state.view = s.inputView === 'board' ? 'board' : 'buttons';
     save();
     show('play');
     renderPlay();
