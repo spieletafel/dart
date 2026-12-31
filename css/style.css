@@ -1094,9 +1094,9 @@ dialog::backdrop {
     font-size: 0.82rem;
   }
 
+  /* „am Wurf“-Badge auf dem Handy ausgeblendet, der aktuelle Spieler ist am Rahmen erkennbar */
   .badge {
-    font-size: 0.6rem;
-    padding: 1px 5px;
+    display: none;
   }
 
   .score {
