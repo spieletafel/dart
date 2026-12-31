@@ -1,6 +1,6 @@
 # Darts-Zähler
 
-Eine responsive Web-App (PWA) zum Zählen beim Darts: **X01** und **Around the Clock**, für 1 bis 6 Spieler. Für Handy, Tablet und Desktop, hoch- und querformat. Nach dem ersten Laden funktioniert sie offline und lässt sich auf den Startbildschirm legen.
+Eine responsive Web-App (PWA) zum Zählen beim Darts: **X01**, **Around the Clock**, **Cricket**, **Count-Up**, **Killer** und **Shanghai**, für 1 bis 6 Spieler. Für Handy, Tablet und Desktop, hoch- und querformat. Nach dem ersten Laden funktioniert sie offline und lässt sich auf den Startbildschirm legen.
 
 ## Funktionen
 
@@ -12,6 +12,10 @@ Eine responsive Web-App (PWA) zum Zählen beim Darts: **X01** und **Around the C
   - Anzeige: Rest, Durchschnitt pro 3 Pfeile, „noch nicht offen“ bei Double-in, Checkout-Vorschlag
 - **Around the Clock**: der Reihe nach 1 bis 20 und optional Bull treffen
   - Zählende Ringe: beliebig, nur Single, nur Double oder nur Triple
+- **Cricket**: Felder 15 bis 20 und Bull schließen (drei Treffer). Treffer auf offene Felder bringen Punkte. Optional Cut-Throat: die Punkte gehen an die Gegner
+- **Count-Up**: alle Pfeile zählen, nach 8, 10 oder 12 Runden gewinnt die höchste Summe
+- **Killer**: jeder bekommt eine zufällige Zahl (1 bis 20). Das Double der eigenen Zahl macht zum Killer, Killer kosten die Gegner mit ihrem Double ein Leben. Mit 3 oder 5 Leben
+- **Shanghai**: Runde r zählt das Feld r, 7 oder 20 Runden. Single, Double und Triple desselben Feldes in einer Aufnahme ist ein Shanghai und gewinnt sofort
 - **Eingabe in zwei Ansichten**
   - *Tasten*: Felder 1 bis 20, Bull und Fehlwurf, mit Multiplikator Einfach, Doppel oder Triple. Jede Taste zeigt den Punktewert
   - *Scheibe*: auf das Feld tippen. Doppel-, Triple- und Bull-Ringe sind für die Touch-Bedienung deutlich vergrößert. Die Scheibe zeigt die gesetzten Pfeile
@@ -37,7 +41,7 @@ npm test             # Regel- und Scheiben-Tests (node --test)
 
 | Datei | Aufgabe |
 | --- | --- |
-| `js/game.js` | Spiellogik: X01, Around the Clock, Checkouts, Statistik. Ohne DOM |
+| `js/game.js` | Spiellogik: X01, Around the Clock, Cricket, Count-Up, Killer, Shanghai, Checkouts, Statistik. Ohne DOM |
 | `js/dartboard.js` | Scheibe als SVG, Umrechnung eines Klicks in Feld und Ring |
 | `js/app.js` | Oberfläche: Einstellungen, Eingabe, Spielende, Speichern |
 | `css/style.css` | Layout für Handy hoch, Tablet hoch und quer, Hell und Dunkel |

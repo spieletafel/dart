@@ -27,6 +27,33 @@ Diese Datei beschreibt, wie die App die Regeln auslegt. Wo es mehrere Hausregeln
 - Mehrere Ziele pro Aufnahme sind möglich. Nach dem letzten Ziel entfallen die restlichen Pfeile
 - Wer zuerst alle Ziele erreicht, gewinnt
 
+## Cricket
+
+- Felder: 15, 16, 17, 18, 19, 20 und Bull
+- Ein Treffer setzt eine Marke, Single = 1, Double = 2, Triple = 3. Drei Marken schließen das Feld (Anzeige: `/`, `X`, `⊗`)
+- Trifft man ein Feld, das man schon zu hat, aber ein Gegner noch nicht, gibt das Punkte des Feldes (Bull = 25). Double Bull zählt zwei Marken
+- Ohne Cut-Throat: die Punkte gehen an den Werfer. Gewonnen hat, wer alle Felder zu hat und mindestens so viele Punkte wie jeder Gegner
+- Mit Cut-Throat: die Punkte gehen an die Gegner. Gewonnen hat, wer alle Felder zu hat und die wenigsten Punkte hat
+- Felder unter 15 und Fehlwürfe zählen nicht
+
+## Count-Up
+
+- Es werden alle Pfeile gezählt. Gespielt werden 8, 10 oder 12 Runden, jeder Spieler wirft je Runde einmal
+- Gewonnen hat die höchste Summe. Bei Gleichstand gibt es kein Stechen, beide werden genannt
+
+## Killer
+
+- Jeder Spieler bekommt zu Beginn eine eindeutige, zufällige Zahl von 1 bis 20. Beim Rückspiel werden die Zahlen neu verteilt
+- Wer das Double der eigenen Zahl trifft, wird Killer. Vorher zählen andere Treffer nicht
+- Als Killer kostet jedes Double der Zahl eines lebenden Gegners ein Leben. Eigene Zahlen werden nicht gezählt
+- Wer keine Leben mehr hat, scheidet aus. Der letzte Überlebende gewinnt. Ausgeschiedene Spieler werden übersprungen
+
+## Shanghai
+
+- Runde r zählt das Feld r (1 bis 7 oder 1 bis 20). Pro Treffer des Rundenfeldes gibt es die Punkte des Rings
+- Single, Double und Triple des Rundenfeldes in einer Aufnahme ist ein **Shanghai** und gewinnt das Spiel sofort
+- Ohne Shanghai gewinnt nach der letzten Runde die höchste Summe
+
 ## Checkout-Vorschläge
 
 Der Vorschlag ist der Weg mit den wenigsten Pfeilen. Bei gleicher Anzahl steht das höchste Feld vorn. Zahlen wie 169 haben keinen Weg mit drei Pfeilen und zeigen keinen Vorschlag.

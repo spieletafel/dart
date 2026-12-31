@@ -9,7 +9,18 @@
 //   n = 1 bis 20     Feld, m = 1 Einfach, 2 Doppel, 3 Triple
 //   n = 25           Bull, m = 1 Einfach-Bull (25), m = 2 Doppel-Bull (50)
 
-export const MODES = { X01: 'x01', ATC: 'atc' };
+export const MODES = {
+  X01: 'x01',
+  ATC: 'atc',
+  CRICKET: 'cricket',
+  COUNTUP: 'countup',
+  KILLER: 'killer',
+  SHANGHAI: 'shanghai',
+};
+export const COUNTUP_ROUNDS = [8, 10, 12];
+export const KILLER_LIVES = [3, 5];
+export const SHANGHAI_ROUNDS = [7, 20];
+export const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15, 25];
 export const X01_STARTS = [301, 501, 701];
 export const IN_RULES = ['straight', 'double'];
 export const OUT_RULES = ['straight', 'double', 'master'];
@@ -107,13 +118,56 @@ function normalizeAtc(o = {}) {
   return { bull, ring };
 }
 
+function pickNumbers(count, rnd = Math.random) {
+  const pool = Array.from({ length: 20 }, (_, i) => i + 1);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+function normalizeSettings(mode, o, n) {
+  switch (mode) {
+    case MODES.X01:
+      return normalizeX01(o);
+    case MODES.ATC:
+      return normalizeAtc(o);
+    case MODES.CRICKET:
+      return { cutThroat: o.cutThroat === true };
+    case MODES.COUNTUP: {
+      const rounds = o.rounds ?? 8;
+      if (!COUNTUP_ROUNDS.includes(rounds)) throw new RangeError('Ungültige Rundenzahl');
+      return { rounds };
+    }
+    case MODES.KILLER: {
+      const lives = o.lives ?? 3;
+      if (!KILLER_LIVES.includes(lives)) throw new RangeError('Ungültige Lebenszahl');
+      // Zahlen werden zufällig verteilt, außer man übergibt sie (z. B. für Tests oder Rückspiele)
+      let numbers = o.numbers;
+      if (!Array.isArray(numbers) || numbers.length !== n || new Set(numbers).size !== n
+          || numbers.some((x) => !Number.isInteger(x) || x < 1 || x > 20)) {
+        numbers = pickNumbers(n);
+      }
+      return { lives, numbers };
+    }
+    case MODES.SHANGHAI: {
+      const rounds = o.rounds ?? 7;
+      if (!SHANGHAI_ROUNDS.includes(rounds)) throw new RangeError('Ungültige Rundenzahl');
+      return { rounds };
+    }
+    default:
+      throw new RangeError('Unbekannter Spielmodus');
+  }
+}
+
 export function createGame({ mode = MODES.X01, names = [], settings = {} } = {}) {
-  if (mode !== MODES.X01 && mode !== MODES.ATC) throw new RangeError('Unbekannter Spielmodus');
+  if (!Object.values(MODES).includes(mode)) throw new RangeError('Unbekannter Spielmodus');
   if (!Array.isArray(names) || names.length < 1 || names.length > MAX_PLAYERS) {
     throw new RangeError('Es sind 1 bis 6 Spieler möglich');
   }
   const players = names.map((n, i) => cleanName(n, i));
-  const s = mode === MODES.X01 ? normalizeX01(settings) : normalizeAtc(settings);
+  const s = normalizeSettings(mode, settings, players.length);
   return { version: 1, mode, players, settings: s, events: [] };
 }
 
@@ -150,7 +204,15 @@ function emptyStats() {
 }
 
 export function analyze(game) {
-  return game.mode === MODES.X01 ? analyzeX01(game) : analyzeAtc(game);
+  switch (game.mode) {
+    case MODES.X01: return analyzeX01(game);
+    case MODES.ATC: return analyzeAtc(game);
+    case MODES.CRICKET: return analyzeCricket(game);
+    case MODES.COUNTUP: return analyzeCountUp(game);
+    case MODES.KILLER: return analyzeKiller(game);
+    case MODES.SHANGHAI: return analyzeShanghai(game);
+    default: throw new RangeError('Unbekannter Spielmodus');
+  }
 }
 
 export function isFinished(game) {
@@ -305,6 +367,285 @@ function analyzeAtc(game) {
       progress: progress[i],
       target: progress[i] < total ? targetLabel(targets[progress[i]]) : null,
       legs: 0,
+      stats: stats[i],
+    })),
+  };
+}
+
+// ---------- Cricket ----------
+// Felder 15 bis 20 und Bull. Ein Feld ist mit 3 Treffern geschlossen. Weitere Treffer
+// bringen Punkte, solange ein Gegner das Feld noch offen hat. Cut-Throat: Die Punkte
+// gehen an die Gegner, und wer die wenigsten hat, gewinnt.
+
+function analyzeCricket(game) {
+  const { players, settings, events } = game;
+  const n = players.length;
+  const K = CRICKET_NUMBERS.length;
+  const marks = players.map(() => Array(K).fill(0));
+  const points = Array(n).fill(0);
+  const stats = players.map(emptyStats);
+  const log = [];
+  let current = 0;
+  let winner = null;
+
+  for (const ev of events) {
+    if (winner !== null) break;
+    const p = current;
+    const others = players.map((_, i) => i).filter((i) => i !== p);
+    const st = stats[p];
+    let gained = 0;
+    let scored = 0;
+    st.turns++;
+    st.darts += ev.darts.length;
+    for (const d of ev.darts) {
+      const k = CRICKET_NUMBERS.indexOf(d.n); // Fehlwurf und Felder unter 15 zählen nicht
+      if (k < 0) continue;
+      const value = d.n === 25 ? 25 : d.n;
+      for (let i = 0; i < d.m; i++) {
+        if (marks[p][k] < 3) {
+          marks[p][k]++;
+          continue;
+        }
+        const open = others.filter((o) => marks[o][k] < 3);
+        if (!open.length) continue; // Feld bei allen geschlossen, keine Punkte mehr
+        scored += value;
+        if (settings.cutThroat) {
+          for (const o of open) points[o] += value;
+        } else {
+          points[p] += value;
+          gained += value;
+        }
+      }
+    }
+    st.points += gained;
+    const closedAll = marks[p].every((m) => m >= 3);
+    const won = closedAll && (settings.cutThroat
+      ? others.every((o) => points[p] <= points[o])
+      : others.every((o) => points[p] >= points[o]));
+    if (won) {
+      winner = p;
+      current = null;
+    } else {
+      current = (p + 1) % n;
+    }
+    const sub = !scored ? 'keine Punkte' : settings.cutThroat ? `an Gegner +${scored}` : `+${scored}`;
+    log.push({ player: p, leg: 1, darts: ev.darts, points: gained, finished: won, shown: points[p], sub });
+  }
+
+  return {
+    mode: MODES.CRICKET,
+    settings,
+    leg: 1,
+    current,
+    winner,
+    finished: winner !== null,
+    log,
+    total: K,
+    marks,
+    players: players.map((name, i) => {
+      const closed = marks[i].filter((m) => m >= 3).length;
+      return {
+        name,
+        legs: 0,
+        score: points[i],
+        meta: `${closed}/${K} zu · ${stats[i].darts} Pf.`,
+        summary: `${points[i]} Punkte · ${closed} von ${K} Feldern zu`,
+        closed,
+        stats: stats[i],
+      };
+    }),
+  };
+}
+
+// ---------- Count-Up ----------
+// Alle Pfeile zählen. Nach der festgelegten Rundenzahl gewinnt die höchste Summe.
+
+function analyzeCountUp(game) {
+  const { players, settings, events } = game;
+  const n = players.length;
+  const total = Array(n).fill(0);
+  const stats = players.map(emptyStats);
+  const log = [];
+  const totalTurns = settings.rounds * n;
+  let t = 0;
+  let finished = false;
+
+  for (const ev of events) {
+    if (finished) break;
+    const p = t % n;
+    const pts = ev.darts.reduce((acc, d) => acc + dartValue(d), 0);
+    const round = Math.floor(t / n) + 1;
+    total[p] += pts;
+    stats[p].turns++;
+    stats[p].darts += ev.darts.length;
+    stats[p].points += pts;
+    t++;
+    const done = t >= totalTurns;
+    log.push({ player: p, leg: 1, darts: ev.darts, points: pts, finished: done, round, shown: total[p], sub: `+${pts}` });
+    if (done) finished = true;
+  }
+
+  const best = finished ? Math.max(...total) : null;
+  const winner = finished ? total.indexOf(best) : null;
+  const tie = finished && total.filter((x) => x === best).length > 1;
+  const round = Math.min(Math.floor(t / n) + 1, settings.rounds);
+  return {
+    mode: MODES.COUNTUP,
+    settings,
+    leg: 1,
+    current: finished ? null : t % n,
+    winner,
+    tie,
+    finished,
+    log,
+    round,
+    rounds: settings.rounds,
+    players: players.map((name, i) => ({
+      name,
+      legs: 0,
+      score: total[i],
+      meta: `${stats[i].darts} Pf.`,
+      summary: `${total[i]} Punkte`,
+      stats: stats[i],
+    })),
+  };
+}
+
+// ---------- Shanghai ----------
+// Runde r zählt das Feld r (1 bis Rundenzahl). Single, Doppel und Triple desselben Feldes
+// in einer Aufnahme ist ein Shanghai und gewinnt sofort.
+
+function analyzeShanghai(game) {
+  const { players, settings, events } = game;
+  const n = players.length;
+  const total = Array(n).fill(0);
+  const stats = players.map(emptyStats);
+  const log = [];
+  const totalTurns = settings.rounds * n;
+  let t = 0;
+  let finished = false;
+  let shanghaiWinner = null;
+
+  for (const ev of events) {
+    if (finished) break;
+    const p = t % n;
+    const target = Math.floor(t / n) + 1;
+    let pts = 0;
+    const mults = new Set();
+    for (const d of ev.darts) {
+      if (d.n === target) {
+        pts += dartValue(d);
+        mults.add(d.m);
+      }
+    }
+    const shanghai = mults.has(1) && mults.has(2) && mults.has(3);
+    total[p] += pts;
+    stats[p].turns++;
+    stats[p].darts += ev.darts.length;
+    stats[p].points += pts;
+    t++;
+    const done = shanghai || t >= totalTurns;
+    if (shanghai) shanghaiWinner = p;
+    log.push({ player: p, leg: 1, darts: ev.darts, points: pts, finished: done, round: target, shanghai, shown: total[p], sub: `+${pts}` });
+    if (done) finished = true;
+  }
+
+  const best = finished ? Math.max(...total) : null;
+  const winner = !finished ? null : shanghaiWinner ?? total.indexOf(best);
+  const tie = finished && shanghaiWinner === null && total.filter((x) => x === best).length > 1;
+  const round = Math.min(Math.floor(t / n) + 1, settings.rounds);
+  return {
+    mode: MODES.SHANGHAI,
+    settings,
+    leg: 1,
+    current: finished ? null : t % n,
+    winner,
+    tie,
+    finished,
+    shanghai: shanghaiWinner !== null,
+    log,
+    round,
+    rounds: settings.rounds,
+    players: players.map((name, i) => ({
+      name,
+      legs: 0,
+      score: total[i],
+      meta: finished ? `${stats[i].darts} Pf.` : `Ziel ${round}`,
+      summary: `${total[i]} Punkte`,
+      stats: stats[i],
+    })),
+  };
+}
+
+// ---------- Killer ----------
+// Jeder hat eine Zahl. Wer das Doppel seiner Zahl trifft, wird Killer. Als Killer kosten
+// Doppel der Zahlen der Gegner je ein Leben. Wer keine Leben mehr hat, scheidet aus.
+
+function analyzeKiller(game) {
+  const { players, settings, events } = game;
+  const n = players.length;
+  const lives = Array(n).fill(settings.lives);
+  const killer = Array(n).fill(false);
+  const stats = players.map(emptyStats);
+  const log = [];
+  const alive = (q) => lives[q] > 0;
+  const nextAlive = (from) => {
+    for (let i = 1; i <= n; i++) {
+      const q = (from + i) % n;
+      if (alive(q)) return q;
+    }
+    return null;
+  };
+  let current = 0;
+  let winner = null;
+
+  for (const ev of events) {
+    if (winner !== null) break;
+    const p = current;
+    const st = stats[p];
+    st.turns++;
+    st.darts += ev.darts.length;
+    for (const d of ev.darts) {
+      if (d.m !== 2 || d.n < 1 || d.n > 20) continue; // nur Doppel zählen
+      if (!killer[p]) {
+        if (d.n === settings.numbers[p]) killer[p] = true;
+        continue;
+      }
+      for (let q = 0; q < n; q++) {
+        if (q !== p && alive(q) && settings.numbers[q] === d.n) lives[q] = Math.max(0, lives[q] - 1);
+      }
+    }
+    const aliveCount = lives.filter((l) => l > 0).length;
+    const done = aliveCount <= 1;
+    if (done) winner = lives.findIndex((l) => l > 0);
+    log.push({
+      player: p,
+      leg: 1,
+      darts: ev.darts,
+      finished: done,
+      shown: lives[p] > 0 ? '♥'.repeat(lives[p]) : '✕',
+      sub: killer[p] ? 'Killer' : `Zahl ${settings.numbers[p]}`,
+    });
+    current = done ? null : nextAlive(p);
+  }
+
+  return {
+    mode: MODES.KILLER,
+    settings,
+    leg: 1,
+    current: winner !== null ? null : current,
+    winner,
+    finished: winner !== null,
+    log,
+    players: players.map((name, i) => ({
+      name,
+      legs: 0,
+      score: lives[i] > 0 ? '♥'.repeat(lives[i]) : '✕',
+      meta: `Zahl ${settings.numbers[i]}${killer[i] ? ' · Killer' : ''}`,
+      summary: lives[i] > 0 ? `${lives[i]} Leben${killer[i] ? ', Killer' : ''}` : 'ausgeschieden',
+      alive: lives[i] > 0,
+      killer: killer[i],
+      number: settings.numbers[i],
       stats: stats[i],
     })),
   };

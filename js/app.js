@@ -2,6 +2,7 @@
 
 import {
   MODES,
+  CRICKET_NUMBERS,
   MAX_DARTS,
   MAX_PLAYERS,
   MISS,
@@ -36,7 +37,7 @@ const stripPos = (d) => ({ n: d.n, m: d.m });
 // ---------- Zustand ----------
 
 function defaultSetup() {
-  return { mode: MODES.X01, start: 501, inRule: 'straight', outRule: 'double', legs: 1, bull: true, ring: 'any', inputView: 'buttons', names: ['', ''] };
+  return { mode: MODES.X01, start: 501, inRule: 'straight', outRule: 'double', legs: 1, bull: true, ring: 'any', cutThroat: false, cuRounds: 8, lives: 3, shRounds: 7, inputView: 'buttons', names: ['', ''] };
 }
 
 function loadPersisted() {
@@ -110,12 +111,142 @@ function show(name) {
   for (const id of ['setup', 'play', 'end']) $(`#${id}`).hidden = id !== name;
   window.scrollTo({ top: 0 });
   document.title = name === 'play' && state.game
-    ? `${state.game.mode === MODES.X01 ? 'X01' : 'Around the Clock'} – Darts-Zähler`
+    ? `${modeTitle(state.game)} – Darts-Zähler`
     : 'Darts-Zähler';
 }
 
 function modeTitle(game) {
-  return game.mode === MODES.X01 ? `X01 · ${game.settings.start}` : 'Around the Clock';
+  const s = game.settings;
+  switch (game.mode) {
+    case MODES.X01: return `X01 · ${s.start}`;
+    case MODES.ATC: return 'Around the Clock';
+    case MODES.CRICKET: return s.cutThroat ? 'Cricket · Cut-Throat' : 'Cricket';
+    case MODES.COUNTUP: return `Count-Up · ${s.rounds} Runden`;
+    case MODES.KILLER: return `Killer · ${s.lives} Leben`;
+    case MODES.SHANGHAI: return `Shanghai · ${s.rounds} Runden`;
+    default: return '';
+  }
+}
+
+const MODE_HINT = {
+  x01: 'Punkte abziehen, bis 0 erreicht ist. Mit Double-out endet man nur auf einem Doppel.',
+  atc: 'Der Reihe nach 1 bis 20 (und Bull) treffen. Wer zuerst fertig ist, gewinnt.',
+  cricket: 'Felder 15 bis 20 und Bull schließen (drei Treffer) und dann Punkte sammeln.',
+  countup: 'Alle Pfeile zählen. Wer nach den Runden die meisten Punkte hat, gewinnt.',
+  killer: 'Erst Killer werden, dann die Gegner ausschalten. Der letzte Überlebende gewinnt.',
+  shanghai: 'Jede Runde zählt ein Feld. Shanghai in einer Aufnahme gewinnt sofort.',
+};
+
+function settingsFromSetup(s) {
+  switch (s.mode) {
+    case MODES.X01: return { start: s.start, inRule: s.inRule, outRule: s.outRule, legs: s.legs };
+    case MODES.ATC: return { bull: s.bull, ring: s.ring };
+    case MODES.CRICKET: return { cutThroat: s.cutThroat };
+    case MODES.COUNTUP: return { rounds: s.cuRounds };
+    case MODES.KILLER: return { lives: s.lives };
+    case MODES.SHANGHAI: return { rounds: s.shRounds };
+    default: return {};
+  }
+}
+
+// Untertitel der Spielansicht je Modus
+function playSub(game, a) {
+  const s = game.settings;
+  switch (game.mode) {
+    case MODES.X01:
+      return `Leg ${a.leg} · ${LABEL.inRule[s.inRule]} · ${LABEL.outRule[s.outRule]}${s.legs > 1 ? ` · ${s.legs} Legs` : ''}`;
+    case MODES.ATC:
+      return `${LABEL.ring[s.ring]} · ${s.bull ? 'mit Bull' : 'ohne Bull'}`;
+    case MODES.CRICKET:
+      return s.cutThroat ? 'Cut-Throat · Punkte gehen an die Gegner' : 'Punkte für offene Felder';
+    case MODES.COUNTUP:
+      return `Runde ${a.round} von ${a.rounds} · höchste Summe gewinnt`;
+    case MODES.KILLER:
+      return `Leben: ${s.lives} · Double der eigenen Zahl = Killer`;
+    case MODES.SHANGHAI:
+      return `Runde ${a.round} von ${a.rounds} · Shanghai = S + D + T`;
+    default:
+      return '';
+  }
+}
+
+// Spielerkarte für alle Modi außer Cricket
+function playerCard(game, a, p, i) {
+  const current = i === a.current;
+  const st = p.stats;
+  let main;
+  let meta;
+  switch (game.mode) {
+    case MODES.X01: {
+      main = `<div class="score">${p.score}</div>`;
+      const notOpen = game.settings.inRule === 'double' && !p.opened && p.score === game.settings.start;
+      meta = `Ø ${threeDartAverage(st).toFixed(1)} · ${st.darts} Pf.${p.legs ? ` · ${p.legs} L` : ''}${notOpen ? ' · zu' : ''}`;
+      break;
+    }
+    case MODES.ATC: {
+      const pct = Math.round((p.progress / a.total) * 100);
+      main = `<div class="score">${p.target ?? '✓'}</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
+      meta = `${p.progress}/${a.total} · ${st.hits} Tr.`;
+      break;
+    }
+    default:
+      main = `<div class="score">${esc(String(p.score))}</div>`;
+      meta = p.meta;
+  }
+  return `
+        <article class="player${current ? ' current' : ''}" aria-current="${current ? 'true' : 'false'}">
+          <header class="player-head">
+            <span class="pname">${esc(p.name)}</span>
+            ${current ? '<span class="badge">am Wurf</span>' : ''}
+          </header>
+          ${main}
+          <p class="meta">${esc(meta)}</p>
+        </article>`;
+}
+
+// Cricket: Marken je Feld (/ = 1, X = 2, ⊗ = zu) und Punkte je Spieler
+function cricketTable(a) {
+  const mark = (m) => (m >= 3 ? '⊗' : m === 2 ? 'X' : m === 1 ? '/' : '');
+  const head = a.players
+    .map((p, i) => `<th scope="col" class="${i === a.current ? 'cur' : ''}"><span class="bd-name">${esc(p.name)}</span><small>${p.score} Pkt.</small></th>`)
+    .join('');
+  const rows = CRICKET_NUMBERS.map((num, k) => `<tr><th scope="row">${num === 25 ? 'Bull' : num}</th>${a.players
+    .map((_, i) => `<td class="${a.marks[i][k] >= 3 ? 'closed' : ''}">${mark(a.marks[i][k])}</td>`)
+    .join('')}</tr>`).join('');
+  return `<table class="cricket-table"><thead><tr><th scope="col"><span class="sr-only">Feld</span></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// Hinweiszeile für den Spieler am Wurf
+function hintText(game, a, cur, pv, left) {
+  if (!cur) return '';
+  const s = game.settings;
+  switch (game.mode) {
+    case MODES.X01: {
+      if (pv?.bust) return 'Überworfen – zählt 0';
+      if (pv?.finished) return 'Ausgecheckt!';
+      const rest = pv ? pv.before - pv.points : cur.score;
+      let hint = `Rest ${rest}`;
+      const co = suggestCheckout(rest, s.outRule);
+      if (co && co.length <= left) hint += ` · Checkout ${co.map(dartShort).join(' · ')}`;
+      return hint;
+    }
+    case MODES.ATC:
+      return pv?.finished ? 'Alle Ziele erreicht!' : `Ziel: ${cur.target}`;
+    case MODES.CRICKET: {
+      const open = CRICKET_NUMBERS.filter((_, k) => a.marks[a.current][k] < 3).map((n) => (n === 25 ? 'Bull' : String(n)));
+      return open.length ? `Noch offen: ${open.join(' · ')}` : 'Alle Felder zu';
+    }
+    case MODES.COUNTUP:
+      return 'Alle Pfeile zählen';
+    case MODES.SHANGHAI:
+      return `Ziel: Feld ${a.round}`;
+    case MODES.KILLER:
+      return cur.killer
+        ? 'Killer: Doppel der Gegner kosten Leben'
+        : `Triff das Double der ${cur.number}, um Killer zu werden`;
+    default:
+      return '';
+  }
 }
 
 // ---------- Wachhalten (Bildschirm bleibt an) ----------
@@ -200,13 +331,10 @@ function renderSetup() {
       b.setAttribute('aria-checked', String(String(s[key]) === b.dataset.value));
     }
   }
-  const isX01 = s.mode === MODES.X01;
-  $('#opts-x01').hidden = !isX01;
-  $('#opts-atc').hidden = isX01;
+  for (const f of $$('#setup-form [data-modes]')) f.hidden = !f.dataset.modes.split(' ').includes(s.mode);
   $('#atc-bull').checked = s.bull;
-  $('#mode-hint').textContent = isX01
-    ? 'Punkte abziehen, bis 0 erreicht ist. Mit Double-out endet man nur auf einem Doppel.'
-    : 'Der Reihe nach 1 bis 20 (und Bull) treffen. Wer zuerst fertig ist, gewinnt.';
+  $('#cut-throat').checked = !!s.cutThroat;
+  $('#mode-hint').textContent = MODE_HINT[s.mode] ?? '';
 
   renderNames();
   $('#btn-resume').hidden = !(state.game && !isFinished(state.game));
@@ -244,6 +372,10 @@ function bindSetup() {
       renderSetup();
     });
   }
+  $('#cut-throat').addEventListener('change', (e) => {
+    state.setup.cutThroat = e.target.checked;
+    save();
+  });
   $('#atc-bull').addEventListener('change', (e) => {
     state.setup.bull = e.target.checked;
     save();
@@ -274,9 +406,7 @@ function bindSetup() {
     e.preventDefault();
     const s = state.setup;
     const names = s.names.map((n, i) => cleanName(n, i));
-    const settings = s.mode === MODES.X01
-      ? { start: s.start, inRule: s.inRule, outRule: s.outRule, legs: s.legs }
-      : { bull: s.bull, ring: s.ring };
+    const settings = settingsFromSetup(s);
     let game;
     try {
       game = createGame({ mode: s.mode, names, settings });
@@ -429,7 +559,6 @@ function renderPlay() {
   const game = state.game;
   if (!game) return;
   const a = analyze(game);
-  const isX01 = game.mode === MODES.X01;
   const pendingDarts = state.pending.map(stripPos);
   const pv = pendingDarts.length ? previewTurn(game, pendingDarts) : null;
   const left = MAX_DARTS - state.pending.length;
@@ -439,60 +568,25 @@ function renderPlay() {
   root.dataset.view = state.view;
   root.classList.toggle('is-waiting', lock);
 
+  const isCricket = game.mode === MODES.CRICKET;
   $('#play-title').textContent = modeTitle(game);
-  $('#play-sub').textContent = isX01
-    ? `Leg ${a.leg} · ${LABEL.inRule[game.settings.inRule]} · ${LABEL.outRule[game.settings.outRule]}${game.settings.legs > 1 ? ` · ${game.settings.legs} Legs` : ''}`
-    : `${LABEL.ring[game.settings.ring]} · ${game.settings.bull ? 'mit Bull' : 'ohne Bull'}`;
+  $('#play-sub').textContent = playSub(game, a);
 
-  // Spielstand: kompakte Karten, Anzahl Spalten richtet sich nach der Spielerzahl
+  // Spielstand: Karten, bei Cricket eine Tabelle
   const sb = $('#scoreboard');
-  sb.style.setProperty('--cols', String(a.players.length <= 2 ? a.players.length : 3));
-  sb.innerHTML = a.players
-    .map((p, i) => {
-      const current = i === a.current;
-      const st = p.stats;
-      let main;
-      let meta;
-      if (isX01) {
-        main = `<div class="score">${p.score}</div>`;
-        const notOpen = game.settings.inRule === 'double' && !p.opened && p.score === game.settings.start;
-        meta = `Ø ${threeDartAverage(st).toFixed(1)} · ${st.darts} Pf.${p.legs ? ` · ${p.legs} L` : ''}${notOpen ? ' · zu' : ''}`;
-      } else {
-        const pct = Math.round((p.progress / a.total) * 100);
-        main = `<div class="score">${p.target ?? '✓'}</div><div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
-        meta = `${p.progress}/${a.total} · ${st.hits} Tr.`;
-      }
-      return `
-        <article class="player${current ? ' current' : ''}" aria-current="${current ? 'true' : 'false'}">
-          <header class="player-head">
-            <span class="pname">${esc(p.name)}</span>
-            ${current ? '<span class="badge">am Wurf</span>' : ''}
-          </header>
-          ${main}
-          <p class="meta">${meta}</p>
-        </article>`;
-    })
-    .join('');
+  sb.classList.toggle('cricket', isCricket);
+  if (isCricket) {
+    sb.style.removeProperty('--cols');
+    sb.innerHTML = cricketTable(a);
+  } else {
+    sb.style.setProperty('--cols', String(a.players.length <= 2 ? a.players.length : 3));
+    sb.innerHTML = a.players.map((p, i) => playerCard(game, a, p, i)).join('');
+  }
 
-  // Am Wurf, Hinweis und Checkout
+  // Am Wurf und Hinweis
   const cur = a.players[a.current];
   $('#current-name').textContent = cur ? cur.name : 'Spielende';
-  let hint = '';
-  if (isX01 && cur) {
-    if (pv?.bust) {
-      hint = 'Überworfen – zählt 0';
-    } else if (pv?.finished) {
-      hint = 'Ausgecheckt!';
-    } else {
-      const rest = pv ? pv.before - pv.points : cur.score;
-      hint = `Rest ${rest}`;
-      const co = suggestCheckout(rest, game.settings.outRule);
-      if (co && co.length <= left) hint += ` · Checkout ${co.map(dartShort).join(' · ')}`;
-    }
-  } else if (cur) {
-    hint = pv?.finished ? 'Alle Ziele erreicht!' : `Ziel: ${cur.target}`;
-  }
-  $('#turn-hint').textContent = hint;
+  $('#turn-hint').textContent = hintText(game, a, cur, pv, left);
 
   // Pfeil-Chips
   $('#dart-slots').innerHTML = Array.from({ length: MAX_DARTS }, (_, i) => {
@@ -500,18 +594,27 @@ function renderPlay() {
     if (!d) return '<div class="slot empty" aria-label="Pfeil offen"><span>–</span></div>';
     return `<div class="slot"><span class="slot-label">${dartShort(d)}</span><small>${dartValue(d)}</small></div>`;
   }).join('');
-  // Around the Clock: aktuelles Ziel groß, Punktesumme ausblenden.
-  // Das Ziel berücksichtigt die Pfeile dieser Aufnahme schon.
+  // Ziel-Chip: Around the Clock (mit den Pfeilen dieser Aufnahme), Shanghai (Rundenfeld),
+  // Killer (eigene Zahl). Sonst die Punktesumme der Aufnahme.
   const chip = $('#target-chip');
   const sumEl = $('#turn-sum').parentElement;
-  if (!isX01 && cur) {
+  let chipVal = null;
+  let chipDone = false;
+  if (cur && game.mode === MODES.ATC) {
     const after = pendingDarts.length
       ? analyze({ ...game, events: [...game.events, { darts: pendingDarts }] }).players[a.current]
       : cur;
-    const done = after.target === null;
-    $('#target-val').textContent = done ? '✓' : after.target;
+    chipDone = after.target === null;
+    chipVal = chipDone ? '✓' : after.target;
+  } else if (cur && game.mode === MODES.SHANGHAI) {
+    chipVal = a.round;
+  } else if (cur && game.mode === MODES.KILLER) {
+    chipVal = cur.number;
+  }
+  if (chipVal !== null) {
+    $('#target-val').textContent = String(chipVal);
     chip.hidden = false;
-    chip.classList.toggle('is-done', done);
+    chip.classList.toggle('is-done', chipDone);
     sumEl.hidden = true;
   } else {
     chip.hidden = true;
@@ -596,6 +699,7 @@ function renderBoard() {
   if (!game) return;
   const a = analyze(game);
   const isX01 = game.mode === MODES.X01;
+  const isAtc = game.mode === MODES.ATC;
   const legs = [...new Set(a.log.map((e) => e.leg))];
   if (!legs.includes(a.leg)) legs.push(a.leg);
   const sel = boardLeg ?? a.leg;
@@ -609,9 +713,10 @@ function renderBoard() {
   const perPlayer = a.players.map((_, pi) => entries.filter((e) => e.player === pi));
   const rows = Math.max(0, ...perPlayer.map((v) => v.length));
 
-  // Spalten-Kopf: Name, Legs bzw. Fortschritt
+  // Spalten-Kopf: Name und Stand
+  const sub = (p) => (isX01 ? `${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : isAtc ? `${p.progress} von ${a.total}` : p.summary);
   const head = `<tr><th scope="col" class="bd-idx">#</th>${a.players
-    .map((p, pi) => `<th scope="col" class="${pi === a.current && sel === a.leg ? 'cur' : ''}"><span class="bd-name">${esc(p.name)}</span><small>${isX01 ? `${p.legs} ${p.legs === 1 ? 'Leg' : 'Legs'}` : `${p.progress} von ${a.total}`}</small></th>`)
+    .map((p, pi) => `<th scope="col" class="${pi === a.current && sel === a.leg ? 'cur' : ''}"><span class="bd-name">${esc(p.name)}</span><small>${esc(sub(p))}</small></th>`)
     .join('')}</tr>`;
 
   // Zeilen: je Aufnahme eine Zeile, Spalten je Spieler
@@ -627,10 +732,16 @@ function renderBoard() {
         if (e.finished) return `<td class="bd-done"><b>✓ Leg</b><small>${darts} = ${e.points}</small></td>`;
         return `<td><b>${e.before - e.points}</b><small>${darts} · ${e.points}</small></td>`;
       }
-      cumHits[pi] += e.hits;
-      const k = cumHits[pi];
-      const next = e.finished || k >= a.total ? '✓' : k < 20 ? String(k + 1) : 'Bull';
-      return `<td class="${e.finished ? 'bd-done' : ''}"><b>${next}</b><small>${darts} · ${e.hits} Tr.</small></td>`;
+      if (isAtc) {
+        cumHits[pi] += e.hits;
+        const k = cumHits[pi];
+        const next = e.finished || k >= a.total ? '✓' : k < 20 ? String(k + 1) : 'Bull';
+        return `<td class="${e.finished ? 'bd-done' : ''}"><b>${next}</b><small>${darts} · ${e.hits} Tr.</small></td>`;
+      }
+      // übrige Modi: Anzeige aus der Analyse, Unterzeile mit Pfeilen und Ereignis
+      const main = e.shown ?? e.points ?? '';
+      const small = [darts, e.sub].filter(Boolean).join(' · ');
+      return `<td class="${e.finished ? 'bd-done' : ''}"><b>${esc(String(main))}</b><small>${esc(small)}</small></td>`;
     });
     body.push(`<tr><th scope="row" class="bd-idx">${r + 1}</th>${cells.join('')}</tr>`);
   }
@@ -657,26 +768,38 @@ function renderEnd() {
   const a = analyze(game);
   const winner = a.players[a.winner];
   const isX01 = game.mode === MODES.X01;
+  const isAtc = game.mode === MODES.ATC;
+
+  // Gleichstand: alle mit der höchsten Punktzahl nennen
+  const tiedNames = a.tie ? a.players.filter((p) => p.score === winner.score).map((p) => p.name).join(' & ') : '';
+  let meta;
+  if (isX01) meta = `${winner.legs} ${winner.legs === 1 ? 'Leg' : 'Legs'} gewonnen · ${a.log.length} Aufnahmen`;
+  else if (isAtc) meta = `Alle ${a.total} Ziele in ${winner.stats.darts} Pfeilen`;
+  else meta = `${a.shanghai ? 'Shanghai! · ' : ''}${winner.summary} · ${winner.stats.darts} Pfeile`;
 
   $('#end-sub').textContent = `${modeTitle(game)} · ${game.players.length} Spieler`;
   $('#end-card').innerHTML = `
-    <p class="muted small">Gewinner</p>
-    <h2 class="winner">${esc(winner.name)}</h2>
-    <p class="meta">${isX01
-      ? `${winner.legs} ${winner.legs === 1 ? 'Leg' : 'Legs'} gewonnen · ${a.log.length} Aufnahmen`
-      : `Alle ${a.total} Ziele in ${winner.stats.darts} Pfeilen`}</p>`;
+    <p class="muted small">${a.tie ? 'Gleichstand' : 'Gewinner'}</p>
+    <h2 class="winner">${esc(a.tie ? tiedNames : winner.name)}</h2>
+    <p class="meta">${esc(meta)}</p>`;
 
-  const head = isX01
-    ? '<tr><th scope="col">Spieler</th><th scope="col">Legs</th><th scope="col">Ø / 3 Pfeile</th><th scope="col">Höchste</th><th scope="col">180er</th><th scope="col">Überworfen</th><th scope="col">Pfeile</th></tr>'
-    : '<tr><th scope="col">Spieler</th><th scope="col">Fortschritt</th><th scope="col">Treffer</th><th scope="col">Pfeile</th><th scope="col">Quote</th></tr>';
+  let head;
+  if (isX01) head = '<tr><th scope="col">Spieler</th><th scope="col">Legs</th><th scope="col">Ø / 3 Pfeile</th><th scope="col">Höchste</th><th scope="col">180er</th><th scope="col">Überworfen</th><th scope="col">Pfeile</th></tr>';
+  else if (isAtc) head = '<tr><th scope="col">Spieler</th><th scope="col">Fortschritt</th><th scope="col">Treffer</th><th scope="col">Pfeile</th><th scope="col">Quote</th></tr>';
+  else head = '<tr><th scope="col">Spieler</th><th scope="col">Ergebnis</th><th scope="col">Pfeile</th><th scope="col">Ø / 3 Pfeile</th></tr>';
+
   const rows = a.players
     .map((p) => {
       const st = p.stats;
       if (isX01) {
         return `<tr><th scope="row">${esc(p.name)}</th><td>${p.legs}</td><td>${threeDartAverage(st).toFixed(1)}</td><td>${st.highest}</td><td>${st.ton80}</td><td>${st.busts}</td><td>${st.darts}</td></tr>`;
       }
-      const quote = st.darts ? Math.round((st.hits / st.darts) * 100) : 0;
-      return `<tr><th scope="row">${esc(p.name)}</th><td>${p.progress} von ${a.total}</td><td>${st.hits}</td><td>${st.darts}</td><td>${quote} %</td></tr>`;
+      if (isAtc) {
+        const quote = st.darts ? Math.round((st.hits / st.darts) * 100) : 0;
+        return `<tr><th scope="row">${esc(p.name)}</th><td>${p.progress} von ${a.total}</td><td>${st.hits}</td><td>${st.darts}</td><td>${quote} %</td></tr>`;
+      }
+      const avg = game.mode === MODES.KILLER ? '–' : threeDartAverage(st).toFixed(1);
+      return `<tr><th scope="row">${esc(p.name)}</th><td>${esc(p.summary)}</td><td>${st.darts}</td><td>${avg}</td></tr>`;
     })
     .join('');
   $('#stats-table').innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
@@ -685,7 +808,9 @@ function renderEnd() {
 function bindEnd() {
   $('#btn-rematch').addEventListener('click', () => {
     const g = state.game;
-    state.game = createGame({ mode: g.mode, names: g.players, settings: g.settings });
+    // Killer bekommt beim Rückspiel neue Zahlen
+    const settings = g.mode === MODES.KILLER ? { ...g.settings, numbers: undefined } : g.settings;
+    state.game = createGame({ mode: g.mode, names: g.players, settings });
     state.pending = [];
     state.view = state.setup.inputView === 'board' ? 'board' : 'buttons';
     save();

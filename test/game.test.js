@@ -95,7 +95,7 @@ test('createGame: ungültige Einstellungen werden abgelehnt', () => {
   assert.throws(() => bad({ start: 400 }), RangeError);
   assert.throws(() => bad({ legs: 6 }), RangeError);
   assert.throws(() => bad({ outRule: 'foo' }), RangeError);
-  assert.throws(() => createGame({ mode: 'cricket', names: ['a'] }), RangeError);
+  assert.throws(() => createGame({ mode: 'golf', names: ['a'] }), RangeError);
 });
 
 test('X01-Standardwerte: 501, gerade Einstieg, Double-out, 1 Leg', () => {

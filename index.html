@@ -31,14 +31,18 @@
       <form id="setup-form" class="setup-grid" novalidate>
         <fieldset class="card">
           <legend>Spielmodus</legend>
-          <div class="seg seg-wide" role="radiogroup" aria-label="Spielmodus" data-key="mode">
+          <div class="seg mode-grid" role="radiogroup" aria-label="Spielmodus" data-key="mode">
             <button type="button" role="radio" data-value="x01" aria-checked="true">X01</button>
             <button type="button" role="radio" data-value="atc" aria-checked="false">Around the Clock</button>
+            <button type="button" role="radio" data-value="cricket" aria-checked="false">Cricket</button>
+            <button type="button" role="radio" data-value="countup" aria-checked="false">Count-Up</button>
+            <button type="button" role="radio" data-value="killer" aria-checked="false">Killer</button>
+            <button type="button" role="radio" data-value="shanghai" aria-checked="false">Shanghai</button>
           </div>
           <p class="hint muted" id="mode-hint"></p>
         </fieldset>
 
-        <fieldset class="card" id="opts-x01">
+        <fieldset class="card" id="opts-x01" data-modes="x01">
           <legend>X01-Optionen</legend>
           <div class="opt">
             <span class="opt-label" id="lbl-start">Startpunkte</span>
@@ -75,7 +79,7 @@
           </div>
         </fieldset>
 
-        <fieldset class="card" id="opts-atc" hidden>
+        <fieldset class="card" id="opts-atc" data-modes="atc" hidden>
           <legend>Around-the-Clock-Optionen</legend>
           <div class="opt">
             <span class="opt-label" id="lbl-bull">Bull als letztes Ziel</span>
@@ -94,6 +98,56 @@
               <button type="button" role="radio" data-value="triple" aria-checked="false">Triple</button>
             </div>
           </div>
+        </fieldset>
+
+        <fieldset class="card" id="opts-cricket" data-modes="cricket" hidden>
+          <legend>Cricket-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-cut">Cut-Throat</span>
+            <label class="switch">
+              <input type="checkbox" id="cut-throat">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text">Ja</span>
+            </label>
+          </div>
+          <p class="hint muted">Felder 15 bis 20 und Bull. Bei Cut-Throat bekommen die Gegner die Punkte, wer am wenigsten hat, gewinnt.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-countup" data-modes="countup" hidden>
+          <legend>Count-Up-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-cuRounds">Runden</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-cuRounds" data-key="cuRounds">
+              <button type="button" role="radio" data-value="8" aria-checked="true">8</button>
+              <button type="button" role="radio" data-value="10" aria-checked="false">10</button>
+              <button type="button" role="radio" data-value="12" aria-checked="false">12</button>
+            </div>
+          </div>
+          <p class="hint muted">Alle Pfeile zählen. Nach den Runden gewinnt die höchste Summe.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-killer" data-modes="killer" hidden>
+          <legend>Killer-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-lives">Leben</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-lives" data-key="lives">
+              <button type="button" role="radio" data-value="3" aria-checked="true">3</button>
+              <button type="button" role="radio" data-value="5" aria-checked="false">5</button>
+            </div>
+          </div>
+          <p class="hint muted">Jeder bekommt eine Zahl zugelost. Das Double der eigenen Zahl macht zum Killer. Als Killer kosten die Doppel der Gegner je ein Leben.</p>
+        </fieldset>
+
+        <fieldset class="card" id="opts-shanghai" data-modes="shanghai" hidden>
+          <legend>Shanghai-Optionen</legend>
+          <div class="opt">
+            <span class="opt-label" id="lbl-shRounds">Runden</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbl-shRounds" data-key="shRounds">
+              <button type="button" role="radio" data-value="7" aria-checked="true">7</button>
+              <button type="button" role="radio" data-value="20" aria-checked="false">20</button>
+            </div>
+          </div>
+          <p class="hint muted">Runde r zählt das Feld r. Single, Double und Triple desselben Feldes in einer Aufnahme ist ein Shanghai und gewinnt sofort.</p>
         </fieldset>
 
         <fieldset class="card">
