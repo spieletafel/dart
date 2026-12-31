@@ -12,10 +12,10 @@ const C = VIEWBOX / 2;
 export const RADII = Object.freeze({
   bull: 14,       // Doppel-Bull (50), innen, Durchmesser 28
   bullOuter: 28,  // Einfach-Bull (25), Durchmesser 56
-  tripleIn: 92,   // Beginn des Triple-Rings
-  tripleOut: 118, // Ende des Triple-Rings (Breite 26)
-  doubleIn: 146,  // Beginn des Double-Rings
-  outer: 168,     // Außenkante der Scheibe (Double-Breite 22)
+  tripleIn: 73,   // Ende des inneren Single-Feldes, Beginn des Triple-Rings (schmales inneres Single)
+  tripleOut: 109, // Ende des Triple-Rings (Breite 36)
+  doubleIn: 142,  // Ende des äußeren Single-Feldes, Beginn des Double-Rings (Breite 26)
+  outer: 168,     // Außenkante der Scheibe
   label: 182,     // Position der Zahlen außerhalb des Rings
 });
 
