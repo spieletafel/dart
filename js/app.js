@@ -325,6 +325,7 @@ function addDart(d) {
   if (!state.game || isFinished(state.game) || waiting()) return;
   if (state.pending.length >= MAX_DARTS) return;
   state.pending = [...state.pending, d];
+  state.mult = 1; // Nach jeder Erfassung wieder Single
   const pv = previewTurn(state.game, state.pending.map(stripPos));
   if (state.pending.length >= MAX_DARTS || pv?.bust || pv?.finished) {
     beginWait();

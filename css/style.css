@@ -900,16 +900,36 @@ dialog::backdrop {
 }
 
 .ctrl-row .view-switch {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: flex;
 }
 
 .ctrl-row .view-switch > button {
-  flex: 1 1 0;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctrl-row .view-switch .ico {
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .ctrl-row .mult {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  display: flex;
+}
+
+.ctrl-row .mult > button {
+  flex: 1 1 0;
+  min-height: 46px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  padding: 0;
 }
 
 .screen-play.is-waiting .input-panel {
@@ -1241,6 +1261,15 @@ dialog::backdrop {
 
   .screen-play[data-view="board"] .ctrl-row .view-switch {
     flex: 1 1 100%;
+  }
+
+  .ctrl-row .view-switch > button {
+    min-height: 30px;
+  }
+
+  .ctrl-row .mult > button {
+    min-height: 40px;
+    font-size: 1.3rem;
   }
 
   .toast-wait {
