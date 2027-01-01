@@ -1,0 +1,1566 @@
+/* Darts-Zähler: Farben, Layout für Handy (hoch), Tablet (hoch und quer). */
+
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-2: #ebe6d9;
+  --ink: #1c1c20;
+  --muted: #6a665c;
+  --line: #d5cfbf;
+  --accent: #d89b00;
+  --accent-ink: #1a1300;
+  --green: #1f7a4a;
+  --red: #b8332b;
+  --current-bg: #fff4cc;
+  --shadow: 0 6px 20px rgba(40, 30, 0, 0.08);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1014;
+    --surface: #171a20;
+    --surface-2: #232730;
+    --ink: #f2efe7;
+    --muted: #9b978a;
+    --line: #2f343e;
+    --accent: #f5b62c;
+    --accent-ink: #1a1300;
+    --green: #2fa264;
+    --red: #e2574e;
+    --current-bg: #2b2715;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* ---------- Bildschirme (Handy hochkant als Grundlage) ---------- */
+
+.screen {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) max(14px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(14px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Schaltflächen ---------- */
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.primary,
+.ghost,
+.danger {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.big {
+  min-height: 60px;
+  width: 100%;
+  font-size: 1.15rem;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+.switch input:focus-visible + .switch-ui {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Segmentsteuerung (Auswahl aus mehreren Optionen) */
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.seg-wide {
+  display: flex;
+  width: 100%;
+}
+
+.seg-wide > button {
+  flex: 1 1 0;
+}
+
+.seg button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg button[aria-checked="true"],
+.seg button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Einstellungen ---------- */
+
+.setup-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  margin: 0;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+legend {
+  padding: 0 6px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 0.88rem;
+}
+
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opt-label {
+  font-weight: 600;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch-ui {
+  position: relative;
+  width: 54px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: background 0.2s;
+}
+
+.switch-ui::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .switch-ui {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch input:checked + .switch-ui::after {
+  transform: translateX(22px);
+  background: var(--accent-ink);
+}
+
+.player-inputs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-input {
+  display: flex;
+  gap: 8px;
+}
+
+.player-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.icon {
+  flex: 0 0 48px;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.card-players > .ghost {
+  align-self: flex-start;
+}
+
+/* ---------- Spielstand ---------- */
+
+.play-layout {
+  display: grid;
+  gap: 14px;
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 10px;
+}
+
+.player {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.player.current {
+  border-color: var(--accent);
+  background: var(--current-bg);
+  box-shadow: var(--shadow);
+}
+
+.player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pname {
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.score {
+  margin: 4px 0 2px;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout {
+  margin-top: 6px;
+  font-size: 0.88rem;
+}
+
+.checkout b {
+  color: var(--accent);
+}
+
+.bar {
+  height: 8px;
+  margin: 8px 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width 0.3s;
+}
+
+/* ---------- Eingabe ---------- */
+
+.input-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.turn-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.turn-name {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.turn-hint {
+  max-width: 60%;
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.dart-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-label {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.slot small {
+  color: var(--muted);
+}
+
+.slot.empty {
+  background: transparent;
+  border: 2px dashed var(--line);
+  color: var(--muted);
+}
+
+.turn-sum {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#turn-sum {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-switch {
+  margin-top: 2px;
+}
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.key {
+  min-height: 58px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.05s, background 0.1s;
+}
+
+.key b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.key small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.key:active {
+  transform: scale(0.97);
+  background: var(--line);
+}
+
+.specials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.key-bull {
+  background: color-mix(in srgb, var(--green) 28%, var(--surface-2));
+}
+
+.key-miss {
+  background: color-mix(in srgb, var(--red) 20%, var(--surface-2));
+}
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+#board {
+  width: min(100%, 520px);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#board .dart-marker {
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions > button {
+  flex: 1 1 0;
+  min-height: 52px;
+}
+
+/* ---------- Spielende ---------- */
+
+.end-card {
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.winner {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 800;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+thead th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.end-actions {
+  flex-wrap: wrap;
+}
+
+/* ---------- Dialog und Hinweis ---------- */
+
+dialog {
+  width: min(92vw, 420px);
+  padding: 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.confirm-form p {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 10px);
+  transform: translate(-50%, -180%);
+  max-width: min(92vw, 520px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  transition: transform 0.25s ease;
+  z-index: 20;
+}
+
+.toast.show {
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Tablet hochkant ---------- */
+
+@media (min-width: 700px) and (orientation: portrait) {
+  .screen {
+    padding-top: 24px;
+    gap: 18px;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .setup-grid > .card:first-child,
+  .card-players,
+  .setup-submit {
+    grid-column: 1 / -1;
+  }
+
+  .scoreboard {
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .input-panel {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 22px;
+    gap: 16px;
+  }
+
+  .turn-name {
+    font-size: 1.6rem;
+  }
+
+  .dart-slots .slot {
+    min-height: 72px;
+  }
+
+  .slot-label {
+    font-size: 1.5rem;
+  }
+
+  .numbers {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .key {
+    min-height: 66px;
+  }
+
+  .key b {
+    font-size: 1.4rem;
+  }
+
+  .seg button {
+    min-height: 50px;
+    font-size: 1.02rem;
+  }
+
+  .actions > button {
+    min-height: 60px;
+    font-size: 1.05rem;
+  }
+
+  .play-layout {
+    justify-items: center;
+  }
+
+  .play-layout > .scoreboard {
+    width: 100%;
+  }
+}
+
+/* ---------- Quer (Tablet und Handy quer): Spielstand links, Eingabe rechts ---------- */
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .screen {
+    max-width: 1280px;
+  }
+
+  .play-layout {
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+
+  .scoreboard {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .input-panel {
+    position: sticky;
+    top: 12px;
+  }
+
+  #board {
+    width: min(100%, calc(100dvh - 250px));
+  }
+
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .setup-grid > .card:first-child,
+  .card-players,
+  .setup-submit {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Quer und flach (Handy quer): kompakter */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 1.2rem;
+  }
+
+  .score {
+    font-size: 1.7rem;
+  }
+
+  .player {
+    padding: 6px 10px;
+  }
+
+  .key {
+    min-height: 46px;
+  }
+
+  .slot {
+    min-height: 46px;
+  }
+
+  #board {
+    width: min(100%, calc(100dvh - 160px));
+  }
+
+  .input-panel {
+    padding: 10px;
+    gap: 8px;
+  }
+}
+
+/* ---------- Spiel-Bedienelemente (alle Größen) ---------- */
+
+.play-top {
+  align-items: center;
+}
+
+.topbar-actions .chip {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+  border-radius: 12px;
+}
+
+.topbar-actions .chip.is-on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.ctrl-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ctrl-row .view-switch {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.ctrl-row .view-switch > button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctrl-row .view-switch .ico {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.ctrl-row .mult {
+  flex: 1 1 auto;
+  display: flex;
+}
+
+.ctrl-row .mult > button {
+  flex: 1 1 0;
+  min-height: 46px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  padding: 0;
+}
+
+.screen-play.is-waiting .input-panel {
+  opacity: 0.8;
+}
+
+.screen-play.is-waiting #board {
+  pointer-events: none;
+}
+
+/* ---------- Countdown und Meldungen oben ---------- */
+
+.toast {
+  z-index: 20;
+}
+
+.toast-wait {
+  gap: 8px;
+  position: fixed;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 480px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  z-index: 30;
+}
+
+.toast-wait p {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.toast-wait b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hourglass {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+}
+
+.hourglass .sand {
+  transform-origin: 50% 100%;
+  animation: sand 1s steps(2, end) infinite;
+}
+
+@keyframes sand {
+  0% { transform: scaleY(1); }
+  50% { transform: scaleY(0.3); }
+  100% { transform: scaleY(1); }
+}
+
+.wait-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wait-text .bar {
+  height: 4px;
+  margin: 5px 0 0;
+}
+
+#wait-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: none;
+}
+
+.wait-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.wait-actions button {
+  min-height: 38px;
+  padding: 0 9px;
+  font-size: 0.85rem;
+}
+
+/* ---------- Handy hochkant: Spiel ohne Scrollen (z. B. Samsung A35, 360 bis 412 px Breite) ---------- */
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .screen-play {
+    height: 100vh;
+    height: 100dvh;
+    gap: 6px;
+    overflow: hidden;
+    padding: calc(env(safe-area-inset-top) + 6px) max(8px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(8px, env(safe-area-inset-left));
+  }
+
+  .play-top {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .play-top .title-block {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #play-title {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #play-sub {
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .topbar-actions .chip {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .play-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .scoreboard {
+    gap: 5px;
+  }
+
+  .player {
+    padding: 4px 7px 5px;
+    border-radius: 12px;
+  }
+
+  .pname {
+    font-size: 0.82rem;
+  }
+
+  /* „am Wurf“-Badge auf dem Handy ausgeblendet, der aktuelle Spieler ist am Rahmen erkennbar */
+  .badge {
+    display: none;
+  }
+
+  .score {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.1;
+  }
+
+  .meta {
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar {
+    height: 5px;
+    margin: 3px 0 2px;
+  }
+
+  .input-panel {
+    min-height: 0;
+    padding: 8px;
+    gap: 6px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .turn-head {
+    align-items: center;
+    gap: 6px;
+  }
+
+  .turn-name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .turn-hint {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    max-width: 66%;
+  }
+
+  #turn-sum {
+    font-size: 1.25rem;
+  }
+
+  .dart-slots {
+    gap: 6px;
+  }
+
+  .slot {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 40px;
+    border-radius: 10px;
+  }
+
+  .slot-label {
+    font-size: 1.05rem;
+  }
+
+  .slot small {
+    font-size: 0.75rem;
+  }
+
+  .ctrl-row {
+    gap: 6px;
+  }
+
+  .seg {
+    padding: 3px;
+    border-radius: 11px;
+  }
+
+  .seg button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.86rem;
+  }
+
+  .pad {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .numbers {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: repeat(4, minmax(38px, 1fr));
+    gap: 5px;
+  }
+
+  .key {
+    min-height: 38px;
+    padding: 2px;
+    border-radius: 11px;
+  }
+
+  .key b {
+    font-size: 1.05rem;
+  }
+
+  .key small {
+    font-size: 0.66rem;
+  }
+
+  .specials {
+    gap: 6px;
+  }
+
+  .specials .key {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 36px;
+  }
+
+  .specials .key b {
+    font-size: 0.9rem;
+  }
+
+  .board-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+  }
+
+  #board {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 1;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .actions > button {
+    min-height: 42px;
+    font-size: 0.95rem;
+  }
+
+  /* Scheiben-Ansicht: Spielstand kompakt, Multiplikator nicht nötig (Ring bestimmt den Wert) */
+  .screen-play[data-view="board"] .mult,
+  .screen-play[data-view="board"] .meta,
+  .screen-play[data-view="board"] .bar {
+    display: none;
+  }
+
+  .screen-play[data-view="board"] .player {
+    padding: 3px 6px 4px;
+  }
+
+  .screen-play[data-view="board"] .score {
+    font-size: 1.2rem;
+  }
+
+  .screen-play[data-view="board"] .ctrl-row .view-switch {
+    flex: 1 1 100%;
+  }
+
+  .ctrl-row .view-switch > button {
+    min-height: 30px;
+  }
+
+  .ctrl-row .mult > button {
+    min-height: 40px;
+    font-size: 1.3rem;
+  }
+
+  .toast-wait {
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Around the Clock: aktuelles Ziel prominent ---------- */
+
+.target-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 4px 12px 6px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+  flex: 0 0 auto;
+}
+
+.target-chip[hidden] {
+  display: none;
+}
+
+.target-chip .t-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.target-chip b {
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-chip.is-done {
+  background: var(--green);
+  color: #fff;
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .target-chip {
+    min-width: 70px;
+    padding: 2px 10px 4px;
+  }
+
+  .target-chip b {
+    font-size: 2rem;
+  }
+}
+
+/* ---------- Tafel (schreibgeschützt, Dialog) ---------- */
+
+.board-dialog {
+  width: min(96vw, 820px);
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Geschlossen bleibt die Tafel ausgeblendet. Nur offen wird sie als Flex-Spalte angezeigt. */
+.board-dialog:not([open]) {
+  display: none;
+}
+
+.board-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.bd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bd-head h2 {
+  font-size: 1.2rem;
+}
+
+.bd-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px 0;
+}
+
+.bd-legs .chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.bd-scroll {
+  overflow: auto;
+  padding: 10px 0 14px;
+}
+
+.bd-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-table th,
+.bd-table td {
+  padding: 6px 8px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  min-width: 70px;
+}
+
+.bd-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.bd-table .bd-idx {
+  min-width: 28px;
+  color: var(--muted);
+  font-weight: 700;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+.bd-table thead .bd-idx {
+  z-index: 3;
+}
+
+.bd-table th.cur {
+  color: var(--accent);
+}
+
+.bd-name {
+  display: block;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 800;
+}
+
+.bd-table thead small,
+.bd-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.bd-table td b {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.bd-table td.bd-bust b {
+  color: var(--red);
+}
+
+.bd-table td.bd-done b {
+  color: var(--green);
+}
+
+.bd-table td.bd-note {
+  color: var(--muted);
+  padding: 16px;
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .bd-table th,
+  .bd-table td {
+    min-width: 56px;
+    padding: 5px 4px;
+  }
+
+  .bd-table td b {
+    font-size: 1.05rem;
+  }
+
+  .bd-name {
+    max-width: 70px;
+  }
+}
+
+/* Menü während eines laufenden Spiels: rundes ✕ oben rechts, bleibt beim Scrollen sichtbar */
+.close-fab {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-fab:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Rückgängig als Symbol */
+.undo-btn {
+  width: 40px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  justify-content: center;
+}
+
+/* Spielmodus-Raster: sechs Modi in drei Spalten */
+.seg.mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.seg.mode-grid > button { min-width: 0; padding: 0 6px; font-size: .92rem; }
+
+/* Cricket-Tabelle im Spielstand */
+.scoreboard.cricket { display: block; }
+.cricket-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; }
+.cricket-table th, .cricket-table td { padding: 2px 6px; text-align: center; font-size: .95rem; border-bottom: 1px solid rgba(127, 127, 127, .25); }
+.cricket-table thead th small { display: block; font-weight: 400; font-size: .75rem; opacity: .8; }
+.cricket-table th.cur { color: var(--accent); }
+.cricket-table tbody th { text-align: left; font-weight: 700; }
+.cricket-table td { font-size: 1.1rem; font-weight: 800; }
+.cricket-table td.closed { color: var(--accent); }
+
+/* X01: Checkout-Empfehlungen unter dem Rest */
+.checkout {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 6px;
+  font-size: 0.95rem;
+}
+
+.checkout[hidden] {
+  display: none;
+}
+
+.checkout p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkout .co-label {
+  min-width: 7.5rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.checkout b {
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout small {
+  color: var(--muted);
+}
+

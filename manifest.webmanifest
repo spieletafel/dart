@@ -1,0 +1,15 @@
+{
+  "name": "Darts-Zähler",
+  "short_name": "Darts",
+  "description": "Darts-Zähler für X01 und Around the Clock, bis zu sechs Spieler.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1014",
+  "theme_color": "#0e1014",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
