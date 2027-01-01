@@ -98,7 +98,7 @@ test('createGame: ungültige Einstellungen werden abgelehnt', () => {
   assert.throws(() => createGame({ mode: 'golf', names: ['a'] }), RangeError);
 });
 
-test('X01-Standardwerte: 501, gerade Einstieg, Double-out, 1 Leg', () => {
+test('X01-Standardwerte: 501, Single-in, Double-out, 1 Leg', () => {
   assert.deepEqual(solo().settings, { start: 501, inRule: 'straight', outRule: 'double', legs: 1 });
 });
 
@@ -139,7 +139,7 @@ test('Double-out: Rest 1 ist Bust', () => {
   assert.equal(a.players[0].score, 21);
 });
 
-test('Straight-out: Rest 1 ist erlaubt, ein Einzelfeld beendet', () => {
+test('Single-out: Rest 1 ist erlaubt, ein Einzelfeld beendet', () => {
   const g = x01({ start: 21, outRule: 'straight' });
   assert.equal(analyze(play(g, [S(20)])).players[0].score, 1);
   assert.equal(analyze(play(g, [S(20), S(1)])).finished, true);
@@ -315,7 +315,7 @@ test('Checkout: Summe stimmt, und mit Double-out endet der Weg auf einem Doppel'
   }
 });
 
-test('Checkout bei Straight-out: einzelne Felder sind erlaubt', () => {
+test('Checkout bei Single-out: einzelne Felder sind erlaubt', () => {
   const res = suggestCheckout(20, 'straight');
   assert.equal(res.length, 1);
   assert.equal(dartValue(res[0]), 20);

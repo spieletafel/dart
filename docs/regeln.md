@@ -6,10 +6,10 @@ Diese Datei beschreibt, wie die App die Regeln auslegt. Wo es mehrere Hausregeln
 
 - Start: 301, 501 oder 701 Punkte. Jedes Leg beginnt mit dem Startwert
 - **Einstieg**
-  - *Gerade*: jeder Pfeil zählt
+  - *Single-in*: jeder Pfeil zählt
   - *Double-in*: Pfeile zählen erst, nachdem ein Doppel (inkl. Doppel-Bull 50) getroffen wurde. Vorher zählt der Pfeil nichts, wird aber mitgezählt
 - **Ausstieg**
-  - *Gerade*: genau 0 beendet das Leg, jedes Feld ist erlaubt
+  - *Single-out*: genau 0 beendet das Leg, jedes Feld ist erlaubt
   - *Double-out*: 0 nur mit einem Doppel oder Doppel-Bull
   - *Master-out*: 0 mit Doppel oder Triple
 - **Bust** (Überwerfen): Die Aufnahme zählt 0 Punkte und der Stand bleibt wie am Anfang der Aufnahme. Das gilt auch für das Öffnen mit Double-in. Ein Bust tritt auf, wenn

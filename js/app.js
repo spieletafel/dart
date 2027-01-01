@@ -24,8 +24,8 @@ import { boardMarkup, dartAt, markersMarkup, svgPoint } from './dartboard.js';
 const STORAGE_KEY = 'zaehler-darts:v1';
 const COUNTDOWN_MS = 6000;
 const LABEL = {
-  inRule: { straight: 'Gerade', double: 'Double-in' },
-  outRule: { straight: 'Gerade', double: 'Double-out', master: 'Master-out' },
+  inRule: { straight: 'Single-in', double: 'Double-in' },
+  outRule: { straight: 'Single-out', double: 'Double-out', master: 'Master-out' },
   ring: { any: 'beliebige Ringe', single: 'nur Single', double: 'nur Double', triple: 'nur Triple' },
 };
 
@@ -552,7 +552,7 @@ function undoTurn() {
 }
 
 // Checkout-Empfehlungen für X01: immer für die eingestellte Ausstiegsregel.
-// Bei Straight-out zusätzlich die Double-out-Variante, sofern es sie gibt.
+// Bei Single-out zusätzlich die Double-out-Variante, sofern es sie gibt.
 function checkoutHtml(game, rest) {
   if (rest < 2 || rest > 170) return '';
   const out = game.settings.outRule;
@@ -562,7 +562,7 @@ function checkoutHtml(game, rest) {
   const rows = [];
   if (main) {
     const same = dbl && fmt(main) === fmt(dbl);
-    const label = out === 'straight' ? (same ? 'Straight- & Double-out' : 'Straight-out') : LABEL.outRule[out];
+    const label = out === 'straight' ? (same ? 'Single- & Double-out' : 'Single-out') : LABEL.outRule[out];
     rows.push(`<p><span class="co-label">${label}</span> <b>${fmt(main)}</b><small>${main.length} Pf.</small></p>`);
   }
   if (dbl && !(main && fmt(main) === fmt(dbl))) {
