@@ -8,7 +8,7 @@ Eine responsive Web-App (PWA) zum Zählen beim Darts: **X01**, **Around the Cloc
   - Einstieg: Single-in oder Double-in
   - Ausstieg: Single-out, Double-out oder Master-out (Double oder Triple)
   - Legs zum Sieg: 1 bis 5. Der Anwurf wandert pro Leg eins weiter
-  - Bust-Regeln: Überwerfen, Rest 1 bei Double-out, Ausstieg auf dem falschen Feld
+  - Regeln zum Überworfen: Überwerfen, Rest 1 bei Double-out, Ausstieg auf dem falschen Feld
   - Anzeige: Rest, Durchschnitt pro 3 Pfeile, „noch nicht offen“ bei Double-in, Checkout-Vorschlag
 - **Around the Clock**: der Reihe nach 1 bis 20 und optional Bull treffen
   - Zählende Ringe: beliebig, nur Single, nur Double oder nur Triple

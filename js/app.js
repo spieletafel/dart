@@ -757,7 +757,7 @@ function renderBoard() {
       if (!e) return '<td class="bd-empty"></td>';
       const darts = e.darts.map(dartShort).join(' ');
       if (isX01) {
-        if (e.bust) return `<td class="bd-bust"><b>Bust</b><small>${darts}</small></td>`;
+        if (e.bust) return `<td class="bd-bust"><b>Überworfen</b><small>${darts}</small></td>`;
         if (e.finished) return `<td class="bd-done"><b>✓ Leg</b><small>${darts} = ${e.points}</small></td>`;
         return `<td><b>${e.before - e.points}</b><small>${darts} · ${e.points}</small></td>`;
       }
@@ -782,6 +782,12 @@ function renderBoard() {
 function bindBoard() {
   $('#btn-board').addEventListener('click', openBoard);
   $('#board-close').addEventListener('click', () => $('#board-dialog').close());
+  $('#btn-modes-info').addEventListener('click', () => {
+    const d = $('#modes-dialog');
+    if (typeof d.showModal === 'function') d.showModal();
+    else d.setAttribute('open', '');
+  });
+  $('#modes-close').addEventListener('click', () => $('#modes-dialog').close());
   $('#board-legs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-leg]');
     if (!b) return;

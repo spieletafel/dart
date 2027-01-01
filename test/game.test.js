@@ -111,14 +111,14 @@ test('X01: Punkte werden abgezogen und der Anwurf wechselt', () => {
   assert.equal(a.current, 1);
 });
 
-test('X01: Rest unter 0 ist Bust, Punkte bleiben wie am Anfang der Aufnahme', () => {
+test('X01: Rest unter 0 ist überworfen, Punkte bleiben wie am Anfang der Aufnahme', () => {
   const a = analyze(play(solo({ start: 100, outRule: 'straight' }), [T(20)], [T(20)]));
   assert.equal(a.players[0].score, 40);
   assert.equal(a.log[1].bust, true);
   assert.equal(a.log[1].points, 0);
 });
 
-test('Double-out: Rest 0 mit einfachem Feld ist Bust, Anwurf wechselt', () => {
+test('Double-out: Rest 0 mit einfachem Feld ist überworfen, Anwurf wechselt', () => {
   // 40 Rest: S20 → 20, dann S20 → 0 ohne Doppel → Bust
   const a = analyze(play(x01({ start: 40 }), [S(20), S(20)]));
   assert.equal(a.log[0].bust, true);
@@ -133,7 +133,7 @@ test('Double-out: Doppel beendet das Leg und das Spiel', () => {
   assert.equal(a.winner, 0);
 });
 
-test('Double-out: Rest 1 ist Bust', () => {
+test('Double-out: Rest 1 ist überworfen', () => {
   const a = analyze(play(x01({ start: 21 }), [S(20)]));
   assert.equal(a.log[0].bust, true);
   assert.equal(a.players[0].score, 21);
@@ -166,7 +166,7 @@ test('Double-in: Pfeile vor dem Öffnen zählen nicht, Ende mit Single-out ist m
   assert.equal(a.finished, true);
 });
 
-test('Double-in: Bust setzt auch das Öffnen zurück', () => {
+test('Double-in: Überwurf setzt auch das Öffnen zurück', () => {
   const g = x01({ start: 30, inRule: 'double', outRule: 'straight' });
   const a = analyze(play(g, [D(10), T(20), S(1)]));
   // D10 öffnet, dann 10 Rest, T20 → Bust
@@ -221,7 +221,7 @@ test('undoLast nimmt die letzte Aufnahme zurück', () => {
   assert.equal(undoLast(x01()).events.length, 0);
 });
 
-test('previewTurn zeigt Bust und Ende, ohne etwas zu speichern', () => {
+test('previewTurn zeigt überworfen und Ende, ohne etwas zu speichern', () => {
   const g = play(x01({ start: 40 }), [S(10)]); // Ben ist am Wurf mit 40
   assert.equal(previewTurn(g, [S(20), S(20)]).bust, true);
   assert.equal(previewTurn(g, [D(20)]).finished, true);

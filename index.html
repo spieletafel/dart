@@ -30,7 +30,7 @@
 
       <form id="setup-form" class="setup-grid" novalidate>
         <fieldset class="card">
-          <legend>Spielmodus</legend>
+          <legend>Spielmodus <button type="button" class="info-btn" id="btn-modes-info" aria-haspopup="dialog" aria-label="Info zu den Spielmodi">i</button></legend>
           <div class="seg mode-grid" role="radiogroup" aria-label="Spielmodus" data-key="mode">
             <button type="button" role="radio" data-value="x01" aria-checked="true">X01</button>
             <button type="button" role="radio" data-value="atc" aria-checked="false">Around the Clock</button>
@@ -171,7 +171,7 @@
         <fieldset class="card">
           <legend>Anzeige</legend>
           <div class="opt">
-            <span class="opt-label" id="lbl-keep">Bildschirm anlassen</span>
+            <span class="opt-label" id="lbl-keep">Keine Bildschirmsperre</span>
             <label class="switch">
               <input type="checkbox" id="keep-setup" aria-labelledby="lbl-keep">
               <span class="switch-ui" aria-hidden="true"></span>
@@ -308,6 +308,27 @@
     <div class="bd-scroll">
       <table class="bd-table" id="board-table"></table>
     </div>
+  </dialog>
+
+  <dialog id="modes-dialog" class="modes-dialog" aria-labelledby="modes-title">
+    <div class="bd-head">
+      <h2 id="modes-title">Spielmodi</h2>
+      <button type="button" id="modes-close" class="ghost chip">Schließen</button>
+    </div>
+    <dl class="modes-list">
+      <dt>X01</dt>
+      <dd>Start mit 301, 501 oder 701 Punkten. Gewonnen hat, wer genau auf 0 kommt. Einstieg und Ausstieg lassen sich einstellen.</dd>
+      <dt>Around the Clock</dt>
+      <dd>Die Felder 1 bis 20 der Reihe nach, optional danach das Bull. Wer zuerst alle Ziele trifft, gewinnt.</dd>
+      <dt>Cricket</dt>
+      <dd>Die Felder 15 bis 20 und das Bull. Drei Treffer schließen ein Feld. Treffer auf ein offenes Feld, das der Gegner noch nicht geschlossen hat, bringen Punkte. Gewonnen hat, wer alle Felder geschlossen hat und die meisten Punkte.</dd>
+      <dt>Count-Up</dt>
+      <dd>8, 10 oder 12 Runden, alle Pfeile zählen. Gewonnen hat die höchste Summe.</dd>
+      <dt>Killer</dt>
+      <dd>Jeder bekommt eine Zahl. Wer das Double der eigenen Zahl trifft, wird Killer. Als Killer kostet jedes Double eines Gegners ein Leben. Der letzte Überlebende gewinnt.</dd>
+      <dt>Shanghai</dt>
+      <dd>Runde r zählt das Feld r. Single, Double und Triple desselben Feldes in einer Aufnahme ist ein Shanghai und gewinnt sofort. Sonst gewinnt nach der letzten Runde die höchste Summe.</dd>
+    </dl>
   </dialog>
 
   <dialog id="confirm" aria-labelledby="confirm-text">

@@ -1609,3 +1609,16 @@ dialog::backdrop {
   font-size: 0.78rem;
   opacity: 0.75;
 }
+
+/* Info-Knopf neben Abschnittstiteln, öffnet eine Erklärung (wie auf der Spieletafel) */
+.info-btn {
+  display: inline-grid; place-items: center; vertical-align: middle; margin-left: 0.4rem;
+  width: 26px; height: 26px; padding: 0; border: 1.5px solid currentColor; border-radius: 50%;
+  background: transparent; color: inherit; cursor: pointer;
+  font: italic 700 0.9rem/1 Georgia, "Times New Roman", serif;
+}
+.info-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.modes-dialog { max-width: 32rem; width: calc(100% - 2rem); }
+.modes-dialog .bd-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.modes-list dt { font-weight: 700; margin-top: 0.7rem; }
+.modes-list dd { margin: 0.15rem 0 0; }
