@@ -124,7 +124,7 @@ test('Shanghai: nach allen Runden gewinnt die höchste Summe', () => {
 
 // ---------- Killer ----------
 
-test('Killer: Doppel der eigenen Zahl macht zum Killer, Doppel der Gegner kosten Leben', () => {
+test('Killer: Wer das Doppel der eigenen Zahl trifft, wird Killer, Doppel der Gegner kosten Leben', () => {
   const g = createGame({ mode: MODES.KILLER, names: ['A', 'B', 'C'], settings: { lives: 3, numbers: [5, 10, 15] } });
   // A wird Killer (D5). B, C verfehlen. A wirft D10 → B verliert ein Leben.
   const a = analyze(play(g, [D(5)], [MISS], [MISS], [D(10)]));

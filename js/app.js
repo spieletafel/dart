@@ -24,8 +24,8 @@ import { boardMarkup, dartAt, markersMarkup, svgPoint } from './dartboard.js';
 const STORAGE_KEY = 'zaehler-darts:v1';
 const COUNTDOWN_MS = 6000;
 const LABEL = {
-  inRule: { straight: 'Gerade', double: 'Double-in' },
-  outRule: { straight: 'Gerade', double: 'Double-out', master: 'Master-out' },
+  inRule: { straight: 'Single-in', double: 'Double-in' },
+  outRule: { straight: 'Single-out', double: 'Double-out', master: 'Master-out' },
   ring: { any: 'beliebige Ringe', single: 'nur Single', double: 'nur Double', triple: 'nur Triple' },
 };
 
@@ -552,7 +552,7 @@ function undoTurn() {
 }
 
 // Checkout-Empfehlungen für X01: immer für die eingestellte Ausstiegsregel.
-// Bei Straight-out zusätzlich die Double-out-Variante, sofern es sie gibt.
+// Bei Single-out zusätzlich die Double-out-Variante, sofern es sie gibt.
 function checkoutHtml(game, rest) {
   if (rest < 2 || rest > 170) return '';
   const out = game.settings.outRule;
@@ -562,7 +562,7 @@ function checkoutHtml(game, rest) {
   const rows = [];
   if (main) {
     const same = dbl && fmt(main) === fmt(dbl);
-    const label = out === 'straight' ? (same ? 'Straight- & Double-out' : 'Straight-out') : LABEL.outRule[out];
+    const label = out === 'straight' ? (same ? 'Single- & Double-out' : 'Single-out') : LABEL.outRule[out];
     rows.push(`<p><span class="co-label">${label}</span> <b>${fmt(main)}</b><small>${main.length} Pf.</small></p>`);
   }
   if (dbl && !(main && fmt(main) === fmt(dbl))) {
@@ -757,7 +757,7 @@ function renderBoard() {
       if (!e) return '<td class="bd-empty"></td>';
       const darts = e.darts.map(dartShort).join(' ');
       if (isX01) {
-        if (e.bust) return `<td class="bd-bust"><b>Bust</b><small>${darts}</small></td>`;
+        if (e.bust) return `<td class="bd-bust"><b>Überworfen</b><small>${darts}</small></td>`;
         if (e.finished) return `<td class="bd-done"><b>✓ Leg</b><small>${darts} = ${e.points}</small></td>`;
         return `<td><b>${e.before - e.points}</b><small>${darts} · ${e.points}</small></td>`;
       }
@@ -782,6 +782,12 @@ function renderBoard() {
 function bindBoard() {
   $('#btn-board').addEventListener('click', openBoard);
   $('#board-close').addEventListener('click', () => $('#board-dialog').close());
+  $('#btn-modes-info').addEventListener('click', () => {
+    const d = $('#modes-dialog');
+    if (typeof d.showModal === 'function') d.showModal();
+    else d.setAttribute('open', '');
+  });
+  $('#modes-close').addEventListener('click', () => $('#modes-dialog').close());
   $('#board-legs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-leg]');
     if (!b) return;
