@@ -221,15 +221,11 @@ function hintText(game, a, cur, pv, left) {
   if (!cur) return '';
   const s = game.settings;
   switch (game.mode) {
-    case MODES.X01: {
+    case MODES.X01:
+      // Rest steht im Chip, Checkout darunter
       if (pv?.bust) return 'Überworfen – zählt 0';
       if (pv?.finished) return 'Ausgecheckt!';
-      const rest = pv ? pv.before - pv.points : cur.score;
-      let hint = `Rest ${rest}`;
-      const co = suggestCheckout(rest, s.outRule);
-      if (co && co.length <= left) hint += ` · Checkout ${co.map(dartShort).join(' · ')}`;
-      return hint;
-    }
+      return '';
     case MODES.ATC:
       return pv?.finished ? 'Alle Ziele erreicht!' : `Ziel: ${cur.target}`;
     case MODES.CRICKET: {
@@ -555,6 +551,26 @@ function undoTurn() {
   renderPlay();
 }
 
+// Checkout-Empfehlungen für X01: immer für die eingestellte Ausstiegsregel.
+// Bei Straight-out zusätzlich die Double-out-Variante, sofern es sie gibt.
+function checkoutHtml(game, rest) {
+  if (rest < 2 || rest > 170) return '';
+  const out = game.settings.outRule;
+  const fmt = (darts) => darts.map(dartShort).join(' · ');
+  const main = suggestCheckout(rest, out);
+  const dbl = out === 'straight' ? suggestCheckout(rest, 'double') : null;
+  const rows = [];
+  if (main) {
+    const same = dbl && fmt(main) === fmt(dbl);
+    const label = out === 'straight' ? (same ? 'Straight- & Double-out' : 'Straight-out') : LABEL.outRule[out];
+    rows.push(`<p><span class="co-label">${label}</span> <b>${fmt(main)}</b><small>${main.length} Pf.</small></p>`);
+  }
+  if (dbl && !(main && fmt(main) === fmt(dbl))) {
+    rows.push(`<p><span class="co-label">Double-out</span> <b>${fmt(dbl)}</b><small>${dbl.length} Pf.</small></p>`);
+  }
+  return rows.length ? rows.join('') : '<p><span class="co-label">Checkout</span> <b>kein Weg in 3 Pfeilen</b></p>';
+}
+
 function renderPlay() {
   const game = state.game;
   if (!game) return;
@@ -588,6 +604,13 @@ function renderPlay() {
   $('#current-name').textContent = cur ? cur.name : 'Spielende';
   $('#turn-hint').textContent = hintText(game, a, cur, pv, left);
 
+  // Rest (X01) und Checkout-Empfehlungen
+  const isX01 = game.mode === MODES.X01;
+  const restNow = cur ? (pv && !pv.bust ? pv.before - pv.points : cur.score) : null;
+  const co = $('#checkout');
+  co.innerHTML = isX01 && cur && !pv?.bust && !pv?.finished ? checkoutHtml(game, restNow) : '';
+  co.hidden = !co.innerHTML;
+
   // Pfeil-Chips
   $('#dart-slots').innerHTML = Array.from({ length: MAX_DARTS }, (_, i) => {
     const d = state.pending[i];
@@ -598,6 +621,7 @@ function renderPlay() {
   // Killer (eigene Zahl). Sonst die Punktesumme der Aufnahme.
   const chip = $('#target-chip');
   const sumEl = $('#turn-sum').parentElement;
+  chip.querySelector('.t-label').textContent = game.mode === MODES.X01 ? 'Rest' : 'Ziel';
   let chipVal = null;
   let chipDone = false;
   if (cur && game.mode === MODES.ATC) {
@@ -606,6 +630,9 @@ function renderPlay() {
       : cur;
     chipDone = after.target === null;
     chipVal = chipDone ? '✓' : after.target;
+  } else if (cur && game.mode === MODES.X01) {
+    chipDone = !!pv?.finished;
+    chipVal = chipDone ? '✓' : restNow;
   } else if (cur && game.mode === MODES.SHANGHAI) {
     chipVal = a.round;
   } else if (cur && game.mode === MODES.KILLER) {
