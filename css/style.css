@@ -1527,3 +1527,40 @@ dialog::backdrop {
 .cricket-table td { font-size: 1.1rem; font-weight: 800; }
 .cricket-table td.closed { color: var(--accent); }
 
+/* X01: Checkout-Empfehlungen unter dem Rest */
+.checkout {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 6px;
+  font-size: 0.95rem;
+}
+
+.checkout[hidden] {
+  display: none;
+}
+
+.checkout p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkout .co-label {
+  min-width: 7.5rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.checkout b {
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout small {
+  color: var(--muted);
+}
+

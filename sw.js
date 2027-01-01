@@ -1,6 +1,6 @@
 // Service Worker: die App funktioniert nach dem ersten Laden auch offline.
 // Bei jeder Änderung an den Dateien CACHE hochzählen, sonst bleibt die alte Version im Cache.
-const CACHE = 'darts-zaehler-v4';
+const CACHE = 'darts-zaehler-v5';
 const ASSETS = [
   './',
   './index.html',
