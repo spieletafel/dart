@@ -315,6 +315,28 @@ test('Checkout: Summe stimmt, und mit Double-out endet der Weg auf einem Doppel'
   }
 });
 
+test('Checkout: übliche Wege statt beliebiger', () => {
+  const weg = (s, out) => suggestCheckout(s, out).map(dartShort).join(' ');
+  assert.equal(weg(60), 'S20 D20');
+  assert.equal(weg(100), 'T20 D20');
+  assert.equal(weg(120), 'T20 S20 D20');
+  assert.equal(weg(167), 'T20 T19 DB');
+  assert.equal(weg(20, 'straight'), 'S20');
+  assert.equal(weg(1, 'straight'), 'S1');
+  assert.equal(weg(180, 'straight'), 'T20 T20 T20');
+  assert.equal(weg(180, 'master'), 'T20 T20 T20');
+});
+
+test('Checkout: genau die bekannten Zahlen sind mit Double-out nicht zu schaffen', () => {
+  const ohne = [];
+  for (let s = 2; s <= 180; s++) if (!suggestCheckout(s)) ohne.push(s);
+  assert.deepEqual(ohne, [159, 162, 163, 165, 166, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180]);
+});
+
+test('Killer braucht mindestens zwei Spieler', () => {
+  assert.throws(() => createGame({ mode: 'killer', names: ['Anna'] }), /mindestens 2 Spieler/);
+});
+
 test('Checkout bei Single-out: einzelne Felder sind erlaubt', () => {
   const res = suggestCheckout(20, 'straight');
   assert.equal(res.length, 1);
