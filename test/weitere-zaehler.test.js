@@ -12,7 +12,7 @@ test('Weitere-Zähler-Navigation ist vorhanden', () => {
   assert.match(html, /<nav class="more-apps"/);
 });
 
-for (const href of ["../","../spielblock-allgemein/","../triominos/","../wizard/","../skat/","../kniffel/"]) {
+for (const href of ["../","../spielblock-allgemein/","../doppelkopf/","../kniffel/","../skat/","../triominos/","../wizard/"]) {
   test(`verlinkt auf ${href}`, () => {
     assert.ok(html.includes(`href="${href}"`), `Link fehlt: ${href}`);
   });

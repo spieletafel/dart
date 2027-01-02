@@ -104,12 +104,16 @@ function confirmDialog(text, okLabel = 'Ja') {
   });
 }
 
+let screenShown = false;
+
 function show(name) {
   state.screen = name;
   const board = $('#board-dialog');
   if (board.open) board.close(); // Tafel gehört zum Spielbildschirm
   for (const id of ['setup', 'play', 'end']) $(`#${id}`).hidden = id !== name;
   window.scrollTo({ top: 0 });
+  if (screenShown) $(`#${name}-title`).focus({ preventScroll: true }); // nicht beim ersten Laden
+  screenShown = true;
   document.title = name === 'play' && state.game
     ? `${modeTitle(state.game)} – Darts-Zähler`
     : 'Darts-Zähler';
@@ -129,7 +133,7 @@ function modeTitle(game) {
 }
 
 const MODE_HINT = {
-  x01: 'Punkte abziehen, bis 0 erreicht ist. Mit Double-out endet man nur auf einem Doppel.',
+  x01: 'Punkte abziehen, bis 0 erreicht ist. Mit Double-out endet man nur auf einem Double.',
   atc: 'Der Reihe nach 1 bis 20 (und Bull) treffen. Wer zuerst fertig ist, gewinnt.',
   cricket: 'Felder 15 bis 20 und Bull schließen (drei Treffer) und dann Punkte sammeln.',
   countup: 'Alle Pfeile zählen. Wer nach den Runden die meisten Punkte hat, gewinnt.',
@@ -238,7 +242,7 @@ function hintText(game, a, cur, pv, left) {
       return `Ziel: Feld ${a.round}`;
     case MODES.KILLER:
       return cur.killer
-        ? 'Killer: Doppel der Gegner kosten Leben'
+        ? 'Killer: Doubles der Gegner kosten Leben'
         : `Triff das Double der ${cur.number}, um Killer zu werden`;
     default:
       return '';
@@ -432,7 +436,7 @@ function bindSetup() {
 
 function buildPad() {
   $('#numbers').innerHTML = Array.from({ length: 20 }, (_, i) => i + 1)
-    .map((n) => `<button type="button" class="key key-num" data-n="${n}" aria-label="Feld ${n}"><b>${n}</b><small></small></button>`)
+    .map((n) => `<button type="button" class="key key-num" data-n="${n}"><span class="sr-only">Feld </span><b>${n}</b><small aria-hidden="true"></small></button>`)
     .join('');
 }
 
@@ -554,8 +558,8 @@ function undoTurn() {
 // Checkout-Empfehlungen für X01: immer für die eingestellte Ausstiegsregel.
 // Bei Single-out zusätzlich die Double-out-Variante, sofern es sie gibt.
 function checkoutHtml(game, rest) {
-  if (rest < 2 || rest > 170) return '';
   const out = game.settings.outRule;
+  if (rest < (out === 'straight' ? 1 : 2) || rest > (out === 'double' ? 170 : 180)) return '';
   const fmt = (darts) => darts.map(dartShort).join(' · ');
   const main = suggestCheckout(rest, out);
   const dbl = out === 'straight' ? suggestCheckout(rest, 'double') : null;
@@ -886,7 +890,7 @@ function init() {
   }
   if (state.keepAwake) startKeepAwake();
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 }

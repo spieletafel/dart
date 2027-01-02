@@ -1,6 +1,11 @@
 // Service Worker: die App funktioniert nach dem ersten Laden auch offline.
-// Bei jeder Änderung an den Dateien CACHE hochzählen, sonst bleibt die alte Version im Cache.
-const CACHE = 'darts-zaehler-v6';
+// Netz zuerst, der Cache dient als Rückfall. So ist nach einem Update sofort die neue Version da.
+// Bei jeder Änderung an den App-Dateien die Nummer in CACHE hochzählen.
+//
+// Alle Apps der Spieletafel liegen auf derselben Adresse (spieletafel.github.io) und teilen sich deshalb
+// den Cache-Speicher. Aufgeräumt werden nur die eigenen alten Caches (PREFIX), nie die der anderen Apps.
+const PREFIX = 'darts-zaehler-v';
+const CACHE = 'darts-zaehler-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -12,36 +17,51 @@ const ASSETS = [
   './icons/icon.svg',
   './media/keepalive.webm',
   './media/keepalive.mp4',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
-  self.skipWaiting();
+  // „reload“ umgeht den HTTP-Cache des Browsers, sonst könnten alte Dateien im neuen Cache landen.
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
+async function ausCache(request) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  // Nur Seitenaufrufe bekommen die Startseite. Fehlende Skripte oder Bilder bleiben ein Fehler.
+  const start = request.mode === 'navigate' ? await cache.match('./index.html') : null;
+  return start ?? Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((hit) => {
-      if (hit) return hit;
-      return fetch(event.request)
-        .then((res) => {
-          if (res.ok && new URL(event.request.url).origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    }),
+    fetch(request)
+      .then((response) => {
+        if (response.status === 200) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      })
+      .catch(() => ausCache(request)),
   );
 });

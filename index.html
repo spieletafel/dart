@@ -9,8 +9,18 @@
   <meta name="apple-mobile-web-app-title" content="Darts">
   <meta name="description" content="Darts-Zähler für X01, Around the Clock, Cricket, Count-Up, Killer und Shanghai, für bis zu sechs Spieler. Offline nutzbar.">
   <title>Darts-Zähler</title>
+  <link rel="canonical" href="https://spieletafel.github.io/dart/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Spieletafel">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Darts-Zähler">
+  <meta property="og:description" content="Darts-Zähler für X01, Around the Clock, Cricket, Count-Up, Killer und Shanghai, für bis zu sechs Spieler. Offline nutzbar.">
+  <meta property="og:url" content="https://spieletafel.github.io/dart/">
+  <meta property="og:image" content="https://spieletafel.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,7 +32,7 @@
     <section id="setup" class="screen" aria-labelledby="setup-title" hidden>
       <header class="topbar">
         <div class="title-block">
-          <h1 id="setup-title">Darts-Zähler</h1>
+          <h1 id="setup-title" tabindex="-1">Darts-Zähler</h1>
           <p class="muted">Spielmodus und Spieler wählen</p>
         </div>
         <button type="button" id="btn-resume" class="close-fab" hidden aria-label="Menü schließen und Spiel fortsetzen" title="Schließen und Spiel fortsetzen">✕</button>
@@ -135,7 +145,7 @@
               <button type="button" role="radio" data-value="5" aria-checked="false">5</button>
             </div>
           </div>
-          <p class="hint muted">Jeder bekommt eine Zahl zugeteilt. Wer das Double der eigenen Zahl trifft, wird Killer. Als Killer kosten die Doppel der Gegner je ein Leben.</p>
+          <p class="hint muted">Jeder bekommt eine Zahl zugeteilt. Wer das Double der eigenen Zahl trifft, wird Killer. Als Killer kosten die Doubles der Gegner je ein Leben.</p>
         </fieldset>
 
         <fieldset class="card" id="opts-shanghai" data-modes="shanghai" hidden>
@@ -190,21 +200,22 @@
         <ul>
           <li><a href="../">Übersicht aller Zähler</a></li>
           <li><a href="../spielblock-allgemein/">Punkte-Zähler</a></li>
+          <li><a href="../doppelkopf/">Doppelkopf</a></li>
+          <li><a href="../kniffel/">Kniffel</a></li>
+          <li><a href="../skat/">Skat</a></li>
           <li><a href="../triominos/">Triominos</a></li>
           <li><a href="../wizard/">Wizard</a></li>
-          <li><a href="../skat/">Skat</a></li>
-          <li><a href="../kniffel/">Kniffel</a></li>
         </ul>
       </nav>
       <p class="more-apps-note">Inoffizielles Hilfsmittel. Spielnamen und Marken gehören den jeweiligen Rechteinhabern.</p>
-      <p class="more-apps-note">Datenschutz: Keine personenbezogenen Daten, Spielstände bleiben im Browser. Der Hosting-Dienst GitHub protokolliert beim Aufruf technische Zugriffsdaten, siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. · <a href="https://github.com/spieletafel/dart/issues">Fehler melden</a></p>
+      <p class="more-apps-note">Datenschutz: kein Konto, kein Tracking. Namen und Spielstände bleiben in deinem Browser. Beim Aufruf verarbeitet GitHub als Hosting-Dienst technische Zugriffsdaten wie die IP-Adresse, siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. · <a href="https://github.com/spieletafel/dart/issues">Fehler melden</a></p>
     </section>
 
     <!-- ===== Spiel ===== -->
     <section id="play" class="screen screen-play" aria-labelledby="play-title" hidden>
       <header class="topbar play-top">
         <div class="title-block">
-          <h1 id="play-title">X01</h1>
+          <h1 id="play-title" tabindex="-1">X01</h1>
           <p class="muted" id="play-sub"></p>
         </div>
         <div class="topbar-actions">
@@ -236,8 +247,8 @@
 
           <div class="ctrl-row">
             <div class="seg mult" role="radiogroup" aria-label="Multiplikator">
-              <button type="button" role="radio" data-mult="1" aria-checked="true" aria-label="Einfach">S</button>
-              <button type="button" role="radio" data-mult="2" aria-checked="false" aria-label="Doppel">D</button>
+              <button type="button" role="radio" data-mult="1" aria-checked="true" aria-label="Single">S</button>
+              <button type="button" role="radio" data-mult="2" aria-checked="false" aria-label="Double">D</button>
               <button type="button" role="radio" data-mult="3" aria-checked="false" aria-label="Triple">T</button>
             </div>
           </div>
@@ -266,12 +277,12 @@
     <section id="end" class="screen" aria-labelledby="end-title" hidden>
       <header class="topbar">
         <div class="title-block">
-          <h1 id="end-title">Spielende</h1>
+          <h1 id="end-title" tabindex="-1">Spielende</h1>
           <p class="muted" id="end-sub"></p>
         </div>
       </header>
       <div class="end-card" id="end-card"></div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Ergebnis">
         <table id="stats-table"></table>
       </div>
       <div class="actions end-actions">

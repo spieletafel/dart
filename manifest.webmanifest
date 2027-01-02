@@ -1,7 +1,7 @@
 {
   "name": "Darts-Zähler",
   "short_name": "Darts",
-  "description": "Darts-Zähler für X01 und Around the Clock, bis zu sechs Spieler.",
+  "description": "Darts-Zähler für X01, Around the Clock, Cricket, Count-Up, Killer und Shanghai, für bis zu sechs Spieler. Offline nutzbar.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -10,6 +10,8 @@
   "background_color": "#0e1014",
   "theme_color": "#0e1014",
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

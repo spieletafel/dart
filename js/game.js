@@ -166,6 +166,7 @@ export function createGame({ mode = MODES.X01, names = [], settings = {} } = {})
   if (!Array.isArray(names) || names.length < 1 || names.length > MAX_PLAYERS) {
     throw new RangeError('Es sind 1 bis 6 Spieler möglich');
   }
+  if (mode === MODES.KILLER && names.length < 2) throw new RangeError('Killer braucht mindestens 2 Spieler');
   const players = names.map((n, i) => cleanName(n, i));
   const s = normalizeSettings(mode, settings, players.length);
   return { version: 1, mode, players, settings: s, events: [] };
@@ -667,42 +668,58 @@ const ALL_DARTS = (() => {
 
 const checkoutCache = new Map();
 
+// Beliebte Doubles zuerst: Sie lassen nach einem Treffer im Single wieder ein Double übrig.
+const GOOD_DOUBLES = [20, 16, 18, 12, 10, 8, 14, 6, 4, 2];
+
+/** Wie unbequem ist der letzte Pfeil? Kleiner ist besser. */
+function finishCost(d, outRule) {
+  if (outRule === 'straight') return d.n === 25 ? 3 * d.m : [0, 4, 3][d.m - 1];
+  if (d.n === 25) return 20;
+  if (d.m === 3) return 8;
+  const i = GOOD_DOUBLES.indexOf(d.n);
+  return i >= 0 ? i * 0.7 : 9 + d.n * 0.1;
+}
+
+/** Wie unbequem ist ein Pfeil zum Stellen? Single vor Triple vor Bull und Double, hohe Triple zuerst. */
+function setupCost(d) {
+  if (d.n === 25) return d.m === 2 ? 9 : 4;
+  return [1, 7, 3 + (20 - d.n) * 0.15][d.m - 1];
+}
+
 /**
- * Kürzester Weg zum Ausgang (1 bis 3 Pfeile) bei Restpunkten `score`.
+ * Weg zum Ausgang (1 bis 3 Pfeile) bei Restpunkten `score`. Der kürzeste Weg gewinnt, bei gleicher
+ * Länge der übliche: 60 ergibt S20, D20 und nicht T18, D3.
  * Gibt die Pfeile zurück oder null, wenn es keinen gibt (z. B. 169).
  */
 export function suggestCheckout(score, outRule = 'double') {
-  if (!Number.isInteger(score) || score < 2 || score > 170) return null;
+  if (!Number.isInteger(score) || score < 1 || score > 180) return null;
   const key = `${score}:${outRule}`;
   if (checkoutCache.has(key)) return checkoutCache.get(key);
 
-  const finisherByValue = new Map();
+  const finishers = new Map(); // Wert → bester letzter Pfeil
   for (const d of ALL_DARTS) {
-    if (canFinish(d, outRule) && !finisherByValue.has(d.v)) finisherByValue.set(d.v, d);
+    if (!canFinish(d, outRule)) continue;
+    const best = finishers.get(d.v);
+    if (!best || finishCost(d, outRule) < finishCost(best, outRule)) finishers.set(d.v, d);
   }
 
   let result = null;
-  if (finisherByValue.has(score)) {
-    result = [finisherByValue.get(score)];
-  } else {
-    for (const a of ALL_DARTS) {
-      const rest = score - a.v;
-      if (rest > 0 && finisherByValue.has(rest)) {
-        result = [a, finisherByValue.get(rest)];
-        break;
-      }
+  let cost = Infinity;
+  const consider = (setup, last) => {
+    if (!last) return;
+    const c = setup.reduce((sum, d) => sum + setupCost(d), 0) + finishCost(last, outRule);
+    if (c < cost) {
+      cost = c;
+      result = [...setup, last];
     }
-  }
+  };
+
+  consider([], finishers.get(score));
+  if (!result) for (const a of ALL_DARTS) consider([a], finishers.get(score - a.v));
   if (!result) {
-    outer: for (const a of ALL_DARTS) {
-      for (const b of ALL_DARTS) {
-        const rest = score - a.v - b.v;
-        if (rest > 0 && finisherByValue.has(rest)) {
-          result = [a, b, finisherByValue.get(rest)];
-          break outer;
-        }
-      }
-    }
+    ALL_DARTS.forEach((a, i) => {
+      for (const b of ALL_DARTS.slice(i)) consider([a, b], finishers.get(score - a.v - b.v));
+    });
   }
   checkoutCache.set(key, result);
   return result;
